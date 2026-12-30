@@ -3,12 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node backend/dev.mjs",
     "build": "vite build --base=./",
     "preview": "vite preview",
     "test": "node --test",
     "smoke": "node smoke.mjs",
-    "refresh": "node check-embeds.mjs"
+    "refresh": "node backend/sync.mjs",
+    "coverage": "node backend/report.mjs",
+    "sync": "node backend/sync.mjs --watch"
   },
   "dependencies": {
     "react": "^19.3.1",

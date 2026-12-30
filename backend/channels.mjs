@@ -1,0 +1,92 @@
+﻿import { api, all, run, addClip } from "./store.mjs";
+import { belongs, channelPath } from "./match.mjs";
+const now = Date.now();
+async function youtube(path) {
+  const r = await fetch("https://www.youtube.com" + path, {
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!r.ok) throw Error("YouTube " + r.status);
+  return r.text();
+}
+const discovered = new Map();
+if (
+  !process.argv.includes("--feeds-only") &&
+  !process.argv.includes("--remaining")
+) {
+  for (const league of [
+    "Spanish La Liga",
+    "English Premier League",
+    "Polish Ekstraklasa",
+    "Portuguese Primeira Liga",
+    "German Bundesliga",
+    "Italian Serie A",
+    "French Ligue 1",
+  ]) {
+    try {
+      const teams =
+        (await api("search_all_teams.php?l=" + encodeURIComponent(league)))
+          .teams ?? [];
+      for (const team of teams)
+        if (team.strYoutube) discovered.set(String(team.idTeam), team);
+    } catch (e) {
+      if (e.message.includes("429")) break;
+    }
+  }
+}
+const due = all(
+  `SELECT DISTINCT c.* FROM clubs c JOIN games g ON c.id IN(g.homeId,g.awayId) WHERE c.checked<? ORDER BY c.checked,g.league IN ('Premier League','Bundesliga','Serie A','La Liga','Ligue 1') DESC,g.league IN ('Ekstraklasa','Primeira Liga') DESC LIMIT 16`,
+  now - 30 * 86400000,
+);
+if (!process.argv.includes("--feeds-only"))
+  for (const club of all(
+    "SELECT * FROM clubs WHERE checked<?",
+    now - 30 * 86400000,
+  ).filter((c) => discovered.has(c.id) || due.some((d) => d.id === c.id))) {
+    try {
+      const team =
+        discovered.get(club.id) ??
+        (await api("lookupteam.php?id=" + club.id)).teams?.[0];
+      if (String(team?.idTeam) !== club.id) continue;
+      let channel = channelPath(team.strYoutube);
+      if (channel?.startsWith("/"))
+        channel = (await youtube(channel)).match(
+          /"externalId":"(UC[\w-]{22})"/,
+        )?.[1];
+      run(
+        "UPDATE clubs SET checked=?,channel=COALESCE(?,channel) WHERE id=?",
+        now,
+        channel ?? null,
+        club.id,
+      );
+      console.log(club.name, channel || "No channel");
+    } catch (e) {
+      console.warn(club.name, e.message);
+      if (e.message.includes("429")) break;
+    }
+  }
+if (!process.argv.includes("--discover-only"))
+  for (const club of all(
+    "SELECT c.* FROM clubs c LEFT JOIN feeds f ON f.id=c.id WHERE channel IS NOT NULL AND COALESCE(f.checked,0)<? ORDER BY COALESCE(f.checked,0) LIMIT 250",
+    now - 3 * 3600000,
+  )) {
+    try {
+      const xml = await youtube("/feeds/videos.xml?channel_id=" + club.channel);
+      const games = all(
+        "SELECT * FROM games WHERE finished=1 AND ? IN(homeId,awayId)",
+        club.id,
+      );
+      for (const entry of xml.split("<entry>").slice(1)) {
+        const title = entry.match(/<title>(.*?)<\/title>/)?.[1];
+        const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
+        const stamp = entry.match(/<published>(.*?)</)?.[1];
+        if (!title || !id) continue;
+        const hits = games.filter((g) => belongs(g, club.id, title, stamp));
+        if (hits.length === 1) addClip(id, hits[0].id, club.channel);
+      }
+      run("INSERT OR REPLACE INTO feeds VALUES(?,?)", club.id, Date.now());
+    } catch (e) {
+      console.warn(club.name, e.message);
+      if (e.message.includes("429")) break;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }

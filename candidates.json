@@ -1,7 +1,13 @@
-﻿[
+[
+  ["La Liga", "Barcelona vs Celta Vigo", "TaBq2OVa9iM"],
+  ["La Liga", "Deportivo La Coruña vs Barcelona", "Oc5YPaVODYU"],
+  ["Bundesliga", "Bayern Munich vs Borussia Dortmund", "zm9kftTvCOQ"],
+  ["Bundesliga", "Mainz vs Bayern Munich", "xgcG0s8R7Os"],
   ["Serie A", "Bologna vs Roma", "39AvxPR6P-o"],
   ["Serie A", "Roma vs Lazio", "uQqinBNtQYM"],
-  ["Bundesliga", "Bayern Munich vs Borussia Dortmund", "zm9kftTvCOQ"],
-  ["Eredivisie", "Ajax vs PSV", "wa2PtExN8Uo"],
-  ["Barclays WSL", "Chelsea vs Arsenal", "VX3mB06lDIw"]
+  ["Ligue 1", "Monaco vs Lens", "2ZYtIvVM3-0"],
+  ["Ligue 1", "Lyon vs Monaco", "XsY0TeOvR-w"],
+  ["Ekstraklasa", "Cracovia vs Lech Poznań", "gMHTJpZOLp0"],
+  ["Primeira Liga", "Santa Clara vs Braga", "i5YSefkf8Yw"],
+  ["Conference League", "AZ Alkmaar vs Jagiellonia Białystok", "3ejJAWK62NY"]
 ]
