@@ -1,0 +1,153 @@
+﻿* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --accent: #bbf54c;
+  background: #0b1115;
+  color: #f5f8fa;
+  font: 16px system-ui;
+}
+main {
+  width: min(1120px, 92%);
+  margin: auto;
+  padding-bottom: 60px;
+}
+header,
+nav,
+section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid #29343c;
+  padding: 22px 0;
+}
+strong {
+  font-size: 20px;
+}
+em,
+h1 span,
+small,
+dialog a {
+  color: var(--accent);
+}
+header span,
+p,
+article {
+  font-size: 14px;
+  color: #acbdc7;
+}
+h1 {
+  font-size: clamp(34px, 6vw, 66px);
+  letter-spacing: -0.055em;
+  margin: 40px 0 24px;
+}
+button,
+input,
+select {
+  font: inherit;
+  background: #18232c;
+  color: white;
+  border: 1px solid #32414b;
+  border-radius: 10px;
+  padding: 12px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+  font-size: 14px;
+}
+button[aria-pressed="true"],
+b {
+  color: #111b12;
+  background: var(--accent);
+}
+section {
+  margin-top: 22px;
+}
+input,
+select {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 20px;
+}
+.grid a {
+  background: #172129;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  max-width: 550px;
+}
+.grid a:hover,
+button:hover {
+  outline: 2px solid var(--accent);
+}
+.cover,
+iframe {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  border: 0;
+  background: #030708;
+}
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+b {
+  position: absolute;
+  bottom: 12px;
+  left: 12px;
+  border-radius: 50%;
+  padding: 10px 13px;
+}
+article {
+  padding: 18px;
+}
+small {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+h2 {
+  font-size: 19px;
+  color: white;
+  margin: 8px 0;
+}
+dialog {
+  background: #172129;
+  width: min(880px, 96%);
+  border: 0;
+  border-radius: 16px;
+}
+dialog::backdrop {
+  background: #000c;
+}
+form {
+  float: right;
+}
+dialog button,
+p button {
+  margin: 4px;
+}
+@media (max-width: 560px) {
+  nav {
+    gap: 5px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 12px 7px;
+  }
+  h1 {
+    margin-top: 22px;
+  }
+}
