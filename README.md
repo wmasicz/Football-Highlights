@@ -1,13 +1,15 @@
 ﻿# Football Highlights
 
-Lokalna aplikacja React 19 i Vite. Wymaga Node.js LTS (testowano 26) i internetu.
+Run npm ci and npm run dev with Node.js LTS. The English interface filters by league and team. Clicking a match opens an embedded player on the same page. Playback requires internet access and may change with region or publisher restrictions.
 
-- npm ci instaluje zależności.
-- npm run dev uruchamia serwer deweloperski.
-- npm test uruchamia testy jednostkowe.
-- npm run smoke sprawdza widok w Edge przy działającym serwerze na http://127.0.0.1:5173/ i dostępnych nagraniach.
-- npm run build generuje dist z relatywnymi ścieżkami. npm run preview udostępnia ten katalog lokalnie.
+## Local catalogue
 
-TheSportsDB (publiczny klucz testowy 123) zwraca wybrane nagrania na dzień. Wyniki pozostają w pamięci karty przez 10 minut. Nagrania otwierają się w YouTube ze względu na ograniczenia osadzania. Przed publikacją zweryfikuj warunki dostępu produkcyjnego i limity API.
+The app reads src/catalogue.json. It stores metadata and YouTube IDs only. The site does not call a sports API when visitors browse.
 
-Archiwum korzysta ze starego kanału Scorebat v3, zamrożonego w kwietniu 2026. Dostępność archiwum i filmów zależy od dostawców. Kod nie publikuje zmian na GitHub Pages.
+Run npm run refresh locally with Microsoft Edge installed. It checks TheSportsDB's public test feed for the previous five calendar days and the entries in candidates.json. Each manual entry is an array containing league, fixture, YouTube ID and optional ISO date. Only candidates whose embedded player advances in the local test are added. Older entries outside the batch remain until displaced by the 100-entry cap. Review the catalogue diff before publishing. Refresh is manual. Check the provider's production terms before deploying.
+
+## Checks
+
+- npm test runs unit tests.
+- npm run smoke uses Edge with the dev server running on http://127.0.0.1:5173/ and checks filters, layout and one live embedded player.
+- npm run build produces a static site in dist.

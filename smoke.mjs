@@ -2,40 +2,63 @@
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "msedge" });
 try {
-  const p = await browser.newPage();
-  p.setDefaultTimeout(16000);
-  await p.goto("http://127.0.0.1:5173/");
-  const cards = p.locator(".grid a");
+  const page = await browser.newPage();
+  await page.goto("http://127.0.0.1:5173/");
+  const cards = page.locator(".card");
   await cards.first().waitFor();
-  console.log("recent", await cards.count());
-  for (const width of [1280, 375]) {
-    await p.setViewportSize({ width, height: 800 });
+  const total = await cards.count();
+  assert.equal(await page.locator("select,input").count(), 2);
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
+  await page.getByLabel("League", { exact: true }).selectOption({ index: 1 });
+  assert((await cards.count()) > 0);
+  await page.getByRole("searchbox").fill("zzzzz");
+  assert.equal(await cards.count(), 0);
+  await page.getByRole("searchbox").clear();
+  await page.getByLabel("League", { exact: true }).selectOption("");
+  assert.equal(await cards.count(), total);
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
     assert(
-      await p.evaluate(
+      await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    assert.match(
-      await cards.first().getAttribute("href"),
-      /^https:\/\/www.youtube.com\/watch/,
-    );
   }
-  const popup = p.waitForEvent("popup");
   await cards.first().click();
-  const yt = await popup;
-  await yt.waitForLoadState("domcontentloaded");
-  console.log(yt.url().split("?")[0], await yt.title());
-  await yt.close();
-  await p.getByRole("searchbox").fill("zzzzxyz");
-  await p.getByText(/Brak wyników/).waitFor();
-  await p.getByRole("searchbox").clear();
-  await p.getByText("Archiwum 2026").click();
-  await p.getByText(/Archiwalne nagrania/).waitFor();
-  console.log("archive", await cards.count());
-  await cards.first().click();
-  await p.locator("dialog iframe").waitFor();
-  await p.keyboard.press("Escape");
-  await p.locator("dialog").waitFor({ state: "detached" });
+  const player = page.frameLocator("dialog iframe");
+  await player
+    .locator("video")
+    .first()
+    .waitFor({ state: "attached", timeout: 12000 });
+  await page.waitForTimeout(3000);
+  if (
+    await player
+      .locator("video")
+      .first()
+      .evaluate((v) => v.paused)
+  )
+    await page.locator("iframe").click();
+  await page.frames()[1].waitForFunction(
+    () => {
+      const v = document.querySelector("video");
+      return (
+        v &&
+        !v.paused &&
+        v.currentTime > 1 &&
+        !document.querySelector(".ad-showing")
+      );
+    },
+    null,
+    { timeout: 15000 },
+  );
+  assert.equal(page.context().pages().length, 1);
+  await page.getByLabel("Close player").click();
+  await page.locator("iframe").waitFor({ state: "detached" });
+  console.log(
+    "Passed: filters, layout, embedded playback and close.",
+    total,
+    "matches",
+  );
 } finally {
   await browser.close();
 }

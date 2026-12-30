@@ -14,7 +14,6 @@ main {
   padding-bottom: 60px;
 }
 header,
-nav,
 section {
   display: flex;
   align-items: center;
@@ -37,7 +36,7 @@ dialog a {
 }
 header span,
 p,
-article {
+time {
   font-size: 14px;
   color: #acbdc7;
 }
@@ -79,14 +78,34 @@ select {
   grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
   gap: 20px;
 }
-.grid a {
+.card {
+  padding: 0;
+  text-align: left;
+  align-self: start;
+  border: none;
+}
+.cover,
+.details,
+.details strong {
+  display: block;
+}
+.details strong {
+  margin: 8px 0;
+}
+.details {
+  padding: 18px;
+}
+time {
+  color: #acbdc7;
+}
+.card {
   background: #172129;
   border-radius: 16px;
   overflow: hidden;
   text-decoration: none;
   max-width: 550px;
 }
-.grid a:hover,
+.card:hover,
 button:hover {
   outline: 2px solid var(--accent);
 }
@@ -110,7 +129,7 @@ b {
   border-radius: 50%;
   padding: 10px 13px;
 }
-article {
+time {
   padding: 18px;
 }
 small {
