@@ -1,12 +1,16 @@
-﻿import React, { useEffect, useRef, useState } from "react";
+﻿import { gsap } from "gsap";
+import { useLayoutEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import matches from "./catalogue.json";
 import "./style.css";
 
 import { leagues } from "./leagues.js";
-const normalize = (text) =>
-  text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-
+import TeamSearch from "./TeamSearch";
+import { fixtureMatches, canonical } from "./search";
+const teams = [
+  ...new Set(matches.flatMap((m) => m.title.split(" vs ").map(canonical))),
+];
 let api;
 function loadPlayer() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -170,7 +174,9 @@ const logos = {
   "Ligue 1": ligue1,
 };
 function App() {
-  const [league, setLeague] = useState("");
+  const [savedLeague, setSavedLeague] = useState("");
+  const [searchLeague, setSearchLeague] = useState("");
+  const [expanded, expand] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, select] = useState(() =>
     matches.find(
@@ -179,10 +185,135 @@ function App() {
         m.alternatives?.some((id) => location.hash === "#match/" + id),
     ),
   );
+  const searching = !!query.trim();
+  const league = searching ? searchLeague : savedLeague;
+  const domestic = useRef(null);
+  const [tip, setTip] = useState(null);
+  const toolbar = useRef(null),
+    toggle = useRef(null);
+  function showTip(e) {
+    const button = e.currentTarget;
+    if (!button.dataset.label || button.getAttribute("aria-pressed") === "true")
+      return;
+    const rect = button.getBoundingClientRect();
+    setTip({
+      name: button.dataset.label,
+      left: Math.max(
+        78,
+        rect.left +
+          rect.width / 2 -
+          toolbar.current.getBoundingClientRect().left,
+      ),
+    });
+  }
+  useLayoutEffect(() => {
+    const row = domestic.current;
+    function edges() {
+      row.toggleAttribute("data-left", row.scrollLeft > 1);
+      row.toggleAttribute(
+        "data-right",
+        row.scrollWidth - row.clientWidth - row.scrollLeft > 1,
+      );
+    }
+    function scroll() {
+      edges();
+      setTip(null);
+    }
+    function wheel(e) {
+      if (e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY))
+        return;
+      const max = row.scrollWidth - row.clientWidth;
+      if (
+        max <= 1 ||
+        (e.deltaY < 0 ? row.scrollLeft <= 1 : row.scrollLeft >= max - 1)
+      )
+        return;
+      e.preventDefault();
+      row.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+    }
+    const observer = new ResizeObserver(edges);
+    observer.observe(row);
+    for (const button of row.children) observer.observe(button);
+    row.addEventListener("scroll", scroll);
+    row.addEventListener("wheel", wheel, { passive: false });
+    edges();
+    return () => {
+      observer.disconnect();
+      row.removeEventListener("scroll", scroll);
+      row.removeEventListener("wheel", wheel);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const root = toolbar.current;
+    setTip(null);
+    function reveal() {
+      const row = domestic.current;
+      if (!matchMedia("(min-width:1080px)").matches) return;
+      const active = row.querySelector('[aria-pressed="true"]');
+      if (!active) return;
+      const bounds = row.getBoundingClientRect(),
+        rect = active.getBoundingClientRect();
+      if (rect.left < bounds.left + 23)
+        row.scrollLeft += rect.left - bounds.left - 23;
+      else if (rect.right > bounds.right - 23)
+        row.scrollLeft += rect.right - bounds.right + 23;
+    }
+    const labels = Array.from(root.querySelectorAll(".league-name"));
+    const media = window.matchMedia(
+      "(min-width: 1080px) and (prefers-reduced-motion: no-preference)",
+    );
+    function render() {
+      gsap.killTweensOf(labels);
+      if (!media.matches) {
+        gsap.set(labels, { clearProps: "width,opacity" });
+        reveal();
+        return;
+      }
+      for (const el of labels) {
+        const visible =
+          el.parentElement.getAttribute("aria-pressed") === "true";
+        gsap.to(el, {
+          width: visible ? el.firstElementChild.offsetWidth : 0,
+          opacity: visible ? 1 : 0,
+          duration: 0.28,
+          ease: "power3.out",
+          overwrite: true,
+          onUpdate: visible ? reveal : undefined,
+        });
+      }
+    }
+    render();
+    media.addEventListener("change", render);
+    return () => {
+      media.removeEventListener("change", render);
+      gsap.killTweensOf(labels);
+    };
+  }, [league]);
+  useLayoutEffect(() => {
+    if (!expanded || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const panel = toolbar.current.querySelector(".league-bar");
+    const animation = gsap.fromTo(
+      panel,
+      { opacity: 0, y: -6 },
+      { opacity: 1, y: 0, duration: 0.18, clearProps: "opacity,transform" },
+    );
+    return () => animation.revert();
+  }, [expanded]);
+  useEffect(() => {
+    if (!expanded) return;
+    const dismiss = (e) => {
+      if (
+        !toolbar.current.querySelector(".league-bar").contains(e.target) &&
+        !toggle.current.contains(e.target)
+      )
+        expand(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [expanded]);
   const filtered = matches.filter(
-    (m) =>
-      (!league || league === m.league) &&
-      normalize(m.title).includes(normalize(query.trim())),
+    (m) => (!league || league === m.league) && fixtureMatches(m.title, query),
   );
   return (
     <main>
@@ -195,71 +326,120 @@ function App() {
         <h1>
           Match highlights<span>.</span>
         </h1>
-        <label className="team-search">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="10.5" cy="10.5" r="7" />
-            <path d="m16 16 5 5" />
-          </svg>
-          <input
-            type="search"
-            aria-label="Search teams"
-            placeholder="Search teams"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
       </div>
-      <div role="group" aria-label="League" className="league-bar">
-        {["", ...leagues].map((name) => (
-          <button
-            type="button"
-            key={name}
-            aria-pressed={league === name}
-            onClick={(e) => {
-              setLeague(name);
-              e.currentTarget.scrollIntoView({
-                block: "nearest",
-                inline: "nearest",
-              });
-            }}
+      <div
+        className="toolbar"
+        ref={toolbar}
+        onKeyDown={(e) => {
+          if (expanded && e.key === "Escape") {
+            expand(false);
+            toggle.current.focus();
+          }
+        }}
+      >
+        <button
+          ref={toggle}
+          className="competition-toggle"
+          aria-expanded={expanded}
+          aria-controls="competitions"
+          onClick={() => expand(!expanded)}
+        >
+          {league && <img alt="" src={logos[league]} />}
+          <span className="chosen">{league || "All"}</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+            <path
+              d="M4 6l4 4 4-4"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="2"
+            />
+          </svg>
+        </button>
+        <div
+          role="group"
+          id="competitions"
+          aria-label="League"
+          className={"league-bar" + (expanded ? " expanded" : "")}
+        >
+          {[["", ...leagues.slice(0, 7)], leagues.slice(7)].map((group, i) => (
+            <div
+              className="league-row"
+              key={i}
+              ref={i === 0 ? domestic : null}
+              role="group"
+              aria-label={
+                i === 0 ? "Domestic leagues" : "European competitions"
+              }
+            >
+              {group.map((name) => (
+                <button
+                  type="button"
+                  key={name}
+                  aria-label={name || "All"}
+                  data-label={name || undefined}
+                  onMouseEnter={showTip}
+                  onFocus={showTip}
+                  onMouseLeave={() => setTip(null)}
+                  onBlur={() => setTip(null)}
+                  aria-pressed={league === name}
+                  onClick={() => {
+                    if (searching) setSearchLeague(name);
+                    else setSavedLeague(name);
+                    if (expanded) toggle.current.focus();
+                    expand(false);
+                  }}
+                >
+                  {name && (
+                    <img
+                      className={
+                        name === "Ligue 1"
+                          ? "mono ligue-mark"
+                          : [
+                                "Premier League",
+                                "Ekstraklasa",
+                                "Champions League",
+                              ].includes(name)
+                            ? "mono"
+                            : ""
+                      }
+                      src={logos[name]}
+                      alt=""
+                    />
+                  )}
+                  {name ? (
+                    <span className="league-name">
+                      <span>{name}</span>
+                    </span>
+                  ) : (
+                    "All"
+                  )}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        {tip && (
+          <span
+            aria-hidden="true"
+            className="league-tip"
+            style={{ left: tip.left }}
           >
-            {name && (
-              <img
-                className={
-                  name === "Ligue 1"
-                    ? "mono ligue-mark"
-                    : [
-                          "Premier League",
-                          "Ekstraklasa",
-                          "Champions League",
-                        ].includes(name)
-                      ? "mono"
-                      : ""
-                }
-                src={logos[name]}
-                alt=""
-              />
-            )}
-            {name || "All"}
-          </button>
-        ))}
-      </div>{" "}
-      <p role="status">
-        {filtered.length
-          ? filtered.length === 1
-            ? "1 match"
-            : filtered.length + " matches"
-          : "No matches found. Try another team or league."}
-      </p>
+            {tip.name}
+          </span>
+        )}
+        <TeamSearch
+          teams={teams}
+          value={query}
+          onChange={(value) => {
+            expand(false);
+            setQuery(value);
+            setSearchLeague("");
+          }}
+        />
+      </div>
+      {filtered.length === 0 && (
+        <p role="status">No matches found. Try another team or league.</p>
+      )}
       <div className="grid">
         {filtered.map((m) => (
           <button
@@ -279,13 +459,15 @@ function App() {
             </span>
             <span className="details">
               <small>{m.league}</small>
-              <strong>{m.title}</strong>
-              {m.date && (
+              <strong title={m.title}>{m.title}</strong>
+              {m.date ? (
                 <time dateTime={m.date}>
                   {new Date(m.date + "T12:00").toLocaleDateString("en-GB", {
                     dateStyle: "medium",
                   })}
                 </time>
+              ) : (
+                <time>Date unavailable</time>
               )}
             </span>
           </button>

@@ -1,12 +1,60 @@
 ﻿import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({ channel: "msedge" });
+const browser = await chromium.launch({
+  channel: "msedge",
+  args: ["--disable-gpu"],
+});
 try {
   const page = await browser.newPage();
   await page.goto("http://127.0.0.1:5173/");
   const cards = page.locator(".card");
   await cards.first().waitFor();
   const total = await cards.count();
+  assert.equal(await page.locator("main > [role=status]").count(), 0);
+  const dimensions = () =>
+    cards.evaluateAll((nodes) => [
+      ...new Set(nodes.map((el) => el.offsetWidth + "x" + el.offsetHeight)),
+    ]);
+  const size = await dimensions();
+  assert.equal(size.length, 1);
+  const dates = await cards
+    .locator("time")
+    .evaluateAll((nodes) => nodes.map((el) => el.dateTime));
+  assert.equal(dates.length, total);
+  assert(dates.every(Boolean));
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert(
+    await cards.evaluateAll((nodes) =>
+      nodes.every(
+        (el) =>
+          Math.abs(
+            el.querySelector("time").getBoundingClientRect().left -
+              el.querySelector("strong").getBoundingClientRect().left,
+          ) < 1,
+      ),
+    ),
+  );
+  const domestic = page.getByRole("group", { name: "Domestic leagues" });
+  const european = page.getByRole("group", { name: "European competitions" });
+  const start = (await european.boundingBox()).x;
+  await domestic.getByRole("button", { name: "Primeira Liga" }).click();
+  await page.waitForFunction(() =>
+    document.querySelector(".league-row[data-left]"),
+  );
+  assert.deepEqual(await dimensions(), size);
+  assert.equal((await european.boundingBox()).x, start);
+  await page.waitForFunction(() => {
+    const label = document.querySelector(
+      ".league-row [aria-pressed=true] .league-name",
+    );
+    return label.offsetWidth === label.firstElementChild.offsetWidth;
+  });
+  await domestic.hover();
+  await page.mouse.wheel(0, -500);
+  await page.waitForFunction(() =>
+    document.querySelector(".league-row[data-right]:not([data-left])"),
+  );
+  await domestic.getByRole("button", { name: "All", exact: true }).click();
   assert.equal(await page.locator("select,input").count(), 1);
   assert.equal(await page.locator("html").getAttribute("lang"), "en");
   const leagueSelect = page.getByLabel("League", { exact: true });
@@ -38,9 +86,10 @@ try {
     console.log(league, labels.length);
   }
   assert((await cards.count()) > 0);
-  await page.getByRole("searchbox").fill("zzzzz");
+  await page.getByRole("combobox").fill("zzzzz");
   assert.equal(await cards.count(), 0);
-  await page.getByRole("searchbox").clear();
+  assert.match(await page.getByRole("status").innerText(), /No matches found/);
+  await page.getByRole("combobox").clear();
   await leagueSelect.getByRole("button", { name: "All", exact: true }).click();
   assert.equal(await cards.count(), total);
   assert(
@@ -51,11 +100,69 @@ try {
           images.length === 10 && images.every((img) => img.naturalWidth > 0),
       ),
   );
+  await leagueSelect.getByRole("button", { name: "Bundesliga" }).click();
+  const search = page.getByRole("combobox");
+  await search.fill("Barca");
+  await page.getByRole("option", { name: "Barcelona" }).click();
+  assert((await cards.count()) > 0);
+  assert.equal(
+    await leagueSelect
+      .getByText("All", { exact: true })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(await page.locator("main > [role=status]").count(), 0);
+  await leagueSelect.getByRole("button", { name: "La Liga" }).click();
+  assert(
+    (await cards.locator("small").allTextContents()).every(
+      (l) => l === "La Liga",
+    ),
+  );
+  await page.getByRole("button", { name: "Clear search" }).click();
+  assert.equal(
+    await leagueSelect
+      .getByRole("button", { name: "Bundesliga" })
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  await leagueSelect.getByText("All", { exact: true }).click();
+  await page.setViewportSize({ width: 1080, height: 820 });
+  await leagueSelect.getByRole("button", { name: "Conference League" }).click();
+  await page.waitForTimeout(380);
+  assert(
+    await leagueSelect
+      .locator("[aria-pressed=true] .league-name")
+      .evaluate((el) => el.offsetWidth > 80),
+  );
+  assert(
+    await page
+      .locator(".toolbar")
+      .evaluate((el) => el.scrollWidth === el.clientWidth),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await leagueSelect.getByRole("button", { name: "All", exact: true }).click();
+  assert(
+    await leagueSelect
+      .locator(".league-name")
+      .evaluateAll((els) => els.every((el) => !el.offsetWidth)),
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => window.scrollTo(0, 500));
+  assert(
+    await page
+      .locator(".toolbar")
+      .evaluate((el) => el.getBoundingClientRect().top === 0),
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     if (width === 375) {
+      await page.locator(".competition-toggle").click();
       await leagueSelect.getByText("Ligue 1").click();
-      assert(await leagueSelect.evaluate((el) => el.scrollLeft > 0));
+      await page.locator(".competition-toggle").click();
+      assert(
+        await leagueSelect.evaluate((el) => el.scrollWidth === el.clientWidth),
+      );
       await leagueSelect.getByText("All", { exact: true }).click();
     }
     assert(

@@ -17,6 +17,10 @@ export function seed() {
         date ?? null,
       );
   }
+  for (const [, , id, date] of read("candidates.json")) {
+    if (date)
+      run("UPDATE manual SET date=? WHERE id=? AND date IS NULL", date, id);
+  }
   for (const m of all("SELECT * FROM manual")) {
     const g = all(
       "SELECT * FROM games WHERE league=? AND (lower(home||' vs '||away)=lower(?) AND date=? OR id IN(SELECT game FROM clips WHERE id=?))",
@@ -36,6 +40,21 @@ export function seed() {
   }
 }
 export function publish() {
+  const badges = {};
+  if (all("SELECT name FROM sqlite_master WHERE name='cache'").length) {
+    for (const { data } of all(
+      "SELECT data FROM cache WHERE path LIKE 'eventsround%' ORDER BY stamp",
+    )) {
+      for (const m of JSON.parse(data).events ?? [])
+        for (const side of ["Home", "Away"]) {
+          const badge = m["str" + side + "TeamBadge"];
+          if (badge?.startsWith("https://r2.thesportsdb.com/"))
+            badges[m["str" + side + "Team"]] = badge;
+        }
+    }
+    if (Object.keys(badges).length)
+      writeFileSync("src/badges.json", JSON.stringify(badges, null, 2));
+  }
   const games = all(
     "SELECT g.*, (SELECT id FROM clips WHERE game=g.id AND state='ok' ORDER BY checked DESC LIMIT 1) video FROM games g WHERE finished=1 ORDER BY date DESC",
   );

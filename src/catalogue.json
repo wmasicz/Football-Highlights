@@ -187,6 +187,12 @@
     "date": "2026-12-13"
   },
   {
+    "id": "gMHTJpZOLp0",
+    "league": "Ekstraklasa",
+    "title": "Cracovia vs Lech Poznań",
+    "date": "2026-12-13"
+  },
+  {
     "league": "Europa League",
     "title": "Hapoel Be'er Sheva vs Juventus",
     "id": "ashcaRt_SQg",
@@ -217,75 +223,69 @@
     "date": "2026-12-06"
   },
   {
+    "id": "TaBq2OVa9iM",
+    "league": "La Liga",
+    "title": "Barcelona vs Celta Vigo",
+    "date": "2026-12-05"
+  },
+  {
+    "id": "Oc5YPaVODYU",
+    "league": "La Liga",
+    "title": "Deportivo La Coruña vs Barcelona",
+    "date": "2026-11-29"
+  },
+  {
+    "id": "XsY0TeOvR-w",
+    "league": "Ligue 1",
+    "title": "Lyon vs Monaco",
+    "date": "2026-11-29"
+  },
+  {
     "league": "Europa League",
     "title": "Sunderland vs Jagiellonia Białystok",
     "id": "aIjZSii-P5E",
     "date": "2026-11-26"
   },
   {
-    "id": "TaBq2OVa9iM",
-    "league": "La Liga",
-    "title": "Barcelona vs Celta Vigo",
-    "date": null
-  },
-  {
-    "id": "Oc5YPaVODYU",
-    "league": "La Liga",
-    "title": "Deportivo La Coruña vs Barcelona",
-    "date": null
+    "id": "xgcG0s8R7Os",
+    "league": "Bundesliga",
+    "title": "Mainz vs Bayern Munich",
+    "date": "2026-11-07"
   },
   {
     "id": "zm9kftTvCOQ",
     "league": "Bundesliga",
     "title": "Bayern Munich vs Borussia Dortmund",
-    "date": null
-  },
-  {
-    "id": "xgcG0s8R7Os",
-    "league": "Bundesliga",
-    "title": "Mainz vs Bayern Munich",
-    "date": null
-  },
-  {
-    "id": "39AvxPR6P-o",
-    "league": "Serie A",
-    "title": "Bologna vs Roma",
-    "date": null
-  },
-  {
-    "id": "uQqinBNtQYM",
-    "league": "Serie A",
-    "title": "Roma vs Lazio",
-    "date": null
-  },
-  {
-    "id": "2ZYtIvVM3-0",
-    "league": "Ligue 1",
-    "title": "Monaco vs Lens",
-    "date": null
-  },
-  {
-    "id": "XsY0TeOvR-w",
-    "league": "Ligue 1",
-    "title": "Lyon vs Monaco",
-    "date": null
-  },
-  {
-    "id": "gMHTJpZOLp0",
-    "league": "Ekstraklasa",
-    "title": "Cracovia vs Lech Poznań",
-    "date": null
+    "date": "2026-10-31"
   },
   {
     "id": "i5YSefkf8Yw",
     "league": "Primeira Liga",
     "title": "Santa Clara vs Braga",
-    "date": null
+    "date": "2026-09-20"
+  },
+  {
+    "id": "2ZYtIvVM3-0",
+    "league": "Ligue 1",
+    "title": "Monaco vs Lens",
+    "date": "2026-09-18"
+  },
+  {
+    "id": "uQqinBNtQYM",
+    "league": "Serie A",
+    "title": "Roma vs Lazio",
+    "date": "2026-05-17"
+  },
+  {
+    "id": "39AvxPR6P-o",
+    "league": "Serie A",
+    "title": "Bologna vs Roma",
+    "date": "2026-04-25"
   },
   {
     "id": "3ejJAWK62NY",
     "league": "Conference League",
     "title": "AZ Alkmaar vs Jagiellonia Białystok",
-    "date": null
+    "date": "2025-12-18"
   }
 ]

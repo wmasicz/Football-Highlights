@@ -113,15 +113,68 @@ b {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.league-bar {
+.team-search {
+  position: relative;
+}
+.team-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.team-search .clear {
+  background: none;
+  border: none;
+  padding: 0;
+  width: 25px;
+  font-size: 21px;
+  line-height: 30px;
+}
+.team-search ul {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 5;
+  width: max(100%, 290px);
+  max-width: 92vw;
+  list-style: none;
+  padding: 6px;
+  margin: 0;
+  background: #18232c;
+  border: 1px solid #354753;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px #0007;
+}
+.team-search li {
   display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.team-search li:hover,
+.team-search li[aria-selected="true"] {
+  background: #293b46;
+  color: var(--accent);
+}
+.team-search li img,
+.competition-toggle img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.competition-toggle {
+  display: none;
+}
+.league-bar {
+  display: grid;
+  gap: 10px;
+}
+.league-row {
+  display: flex;
+  flex-wrap: wrap;
   gap: 9px;
-  overflow-x: auto;
-  padding: 5px;
-  margin: 0 -5px;
-  scroll-padding-inline: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: #40515c transparent;
+}
+.league-row button {
+  padding-inline: 14px;
 }
 .league-bar button {
   flex: none;
@@ -139,23 +192,202 @@ b {
 .league-bar .ligue-mark {
   transform: scale(1.35);
 }
+.league-bar button[aria-pressed="true"][data-label="Conference League"] img,
+.league-bar button[aria-pressed="true"][data-label="Primeira Liga"] img {
+  background: #18232c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #18232c;
+}
 .league-bar button[aria-pressed="true"] .mono {
   filter: brightness(0);
 }
-@media (max-width: 680px) {
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+  background: #0b1115;
+  border-bottom: 1px solid #25313a;
+}
+.heading {
+  margin-bottom: 8px;
+}
+.card {
+  scroll-margin-top: 85px;
+}
+@media (min-width: 1080px) {
+  .league-bar,
+  .league-row {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .league-row:first-child {
+    width: 429px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 5px;
+    margin: -5px;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 6px;
+  }
+  .league-row:is([data-left], [data-right]) {
+    mask-image: linear-gradient(
+      to right,
+      var(--edge-left, #000),
+      #000 26px,
+      #000 calc(100% - 26px),
+      var(--edge-right, #000)
+    );
+  }
+  .league-row:first-child::-webkit-scrollbar {
+    display: none;
+  }
+  .league-row[data-left] {
+    --edge-left: transparent;
+  }
+  .league-row[data-right] {
+    --edge-right: transparent;
+  }
+  .league-row:last-child:before {
+    content: "";
+    height: 24px;
+    width: 1px;
+    background: #354550;
+    margin: 0 6px;
+  }
+  .league-bar button {
+    position: relative;
+    gap: 0;
+    padding: 0 10px;
+    min-width: 45px;
+  }
+  .league-bar button:not([data-label]) {
+    padding-inline: 16px;
+  }
+  .league-name {
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+  .league-name span {
+    display: inline-block;
+    padding: 0 6px 0 9px;
+  }
+  .league-bar button[aria-pressed="true"] .league-name {
+    width: auto;
+    opacity: 1;
+  }
+  .league-tip {
+    position: absolute;
+    top: calc(100% - 3px);
+    white-space: nowrap;
+    transform: translateX(-50%);
+    border-radius: 8px;
+    padding: 7px 11px;
+    background: #eef4f7;
+    color: #121d24;
+    font-size: 13px;
+    pointer-events: none;
+    box-shadow: 0 4px 14px #0005;
+  }
+}
+@media (max-width: 1079.98px) {
+  .league-tip {
+    display: none;
+  }
   .heading {
     margin: 22px 0 12px;
     flex-direction: column;
     align-items: flex-start;
   }
   .team-search {
-    width: 100%;
+    min-width: 0;
+    width: min(48%, 234px);
+    padding-inline: 12px;
   }
   .team-search input {
     font-size: 16px;
   }
-  .league-bar {
+  .competition-toggle {
+    display: flex;
+    max-width: 49%;
+    padding-block: 4px;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 999px;
+    padding: 0 9px;
+  }
+  .competition-toggle {
     gap: 6px;
+  }
+  .competition-toggle .chosen {
+    white-space: normal;
+    font-size: 13px;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .competition-toggle svg,
+  .competition-toggle img {
+    flex: none;
+  }
+  .competition-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .league-bar.expanded {
+    position: absolute;
+    top: calc(100% - 6px);
+    left: 0;
+    z-index: 6;
+    width: min(450px, 100%);
+    background: #101a21;
+    padding: 10px;
+    border: 1px solid #354550;
+    border-radius: 20px;
+    box-shadow: 0 20px 50px #0009;
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+  }
+  .toolbar {
+    gap: 6px;
+  }
+  .league-bar {
+    display: none;
+  }
+  .league-bar.expanded {
+    display: grid;
+    margin-top: 12px;
+  }
+  .league-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .league-row:last-child {
+    padding-top: 10px;
+    border-top: 1px solid #32414b;
+  }
+  .league-bar button {
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: left;
+    font-size: 13px;
+    border-radius: 15px;
+  }
+  .league-row:first-child button:first-child {
+    justify-content: center;
+  }
+  .league-row:last-child button:last-child {
+    grid-column: span 2;
+    justify-content: center;
   }
   .league-bar button {
     padding-inline: 11px;
@@ -163,14 +395,17 @@ b {
   }
 }
 .grid {
+  margin-top: 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
   gap: 20px;
 }
 .card {
   padding: 0;
   text-align: left;
-  align-self: start;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   border: none;
 }
 .cover,
@@ -180,8 +415,16 @@ b {
 }
 .details strong {
   margin: 8px 0;
+  line-height: 1.2;
+  height: 2.4em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 .details {
+  width: 100%;
   padding: 18px;
 }
 time {
@@ -192,7 +435,6 @@ time {
   border-radius: 16px;
   overflow: hidden;
   text-decoration: none;
-  max-width: 550px;
 }
 .card:hover,
 button:hover {
@@ -219,7 +461,8 @@ b {
   padding: 10px 13px;
 }
 time {
-  padding: 18px;
+  display: block;
+  font-variant-numeric: tabular-nums;
 }
 small {
   text-transform: uppercase;
@@ -266,4 +509,21 @@ dialog {
 }
 .screen {
   background: #111;
+}
+.cover {
+  flex: none;
+  overflow: hidden;
+}
+.cover img {
+  position: absolute;
+  inset: 0;
+}
+.details strong {
+  font-size: clamp(17px, 1.55vw, 19px);
+}
+@media (min-width: 1080px) {
+  .toolbar .team-search {
+    width: clamp(195px, calc(92vw - 805px), 234px);
+    min-width: 0;
+  }
 }

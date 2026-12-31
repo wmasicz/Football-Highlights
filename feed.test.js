@@ -75,3 +75,16 @@ test("Club feed matches must include an opponent and be near kickoff", () => {
   assert(!belongs(game, "a", "Highlights: women vs Malaga", "2026-12-20"));
   assert(!belongs(game, "a", "Highlights: Rayo vs Valencia", "2026-12-20"));
 });
+import { fixtureMatches } from "./src/search.js";
+test("Team names, aliases, accents and two-team queries", () => {
+  for (const [fixture, q] of [
+    ["Śląsk Wrocław vs Wisła Płock", "slask"],
+    ["Manchester United vs Arsenal", "man utd"],
+    ["Borussia Dortmund vs Bayern Munich", "bvb"],
+    ["Paris Saint-Germain vs Lyon", "PSG"],
+    ["Barcelona vs Real Madrid", "real barca"],
+    ["Barcelona vs Real Madrid", "barcelona real"],
+  ])
+    assert(fixtureMatches(fixture, q));
+  assert(!fixtureMatches("Barcelona vs Valencia", "real barca"));
+});
