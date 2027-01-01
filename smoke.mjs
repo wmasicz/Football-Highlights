@@ -37,7 +37,7 @@ try {
   const domestic = page.getByRole("group", { name: "Domestic leagues" });
   const european = page.getByRole("group", { name: "European competitions" });
   const start = (await european.boundingBox()).x;
-  await domestic.getByRole("button", { name: "Primeira Liga" }).click();
+  await domestic.getByRole("button", { name: "Ekstraklasa" }).click();
   await page.waitForFunction(() =>
     document.querySelector(".league-row[data-left]"),
   );
@@ -65,7 +65,6 @@ try {
     "Serie A",
     "Ligue 1",
     "Ekstraklasa",
-    "Primeira Liga",
     "Champions League",
     "Europa League",
     "Conference League",
@@ -97,7 +96,7 @@ try {
       .locator("img")
       .evaluateAll(
         (images) =>
-          images.length === 10 && images.every((img) => img.naturalWidth > 0),
+          images.length === 9 && images.every((img) => img.naturalWidth > 0),
       ),
   );
   await leagueSelect.getByRole("button", { name: "Bundesliga" }).click();
@@ -202,12 +201,19 @@ try {
   await page.route("https://www.youtube-nocookie.com/**", (route) =>
     route.abort(),
   );
-  await page.goto("http://127.0.0.1:5173/#match/zm9kftTvCOQ");
+  const { default: videos } = await import("./src/catalogue.json", {
+    with: { type: "json" },
+  });
+  const derby = videos.find(
+    (m) => m.title === "Bayern Munich vs Borussia Dortmund",
+  );
+  const linkId = derby.alternatives?.[0] ?? derby.id;
+  await page.goto("http://127.0.0.1:5173/#match/" + linkId);
   await page.reload();
   await page.getByRole("button", { name: "Retry" }).waitFor({ timeout: 18000 });
-  assert.match(
+  assert.equal(
     await page.getByLabel("Match address").inputValue(),
-    /zm9kftTvCOQ$/,
+    "http://127.0.0.1:5173/#match/" + derby.id,
   );
   await page.unroute("https://www.youtube-nocookie.com/**");
   await page.getByRole("button", { name: "Retry" }).click();
@@ -215,9 +221,6 @@ try {
     .locator(".feedback")
     .waitFor({ state: "detached", timeout: 18000 });
   await page.getByLabel("Close player").click();
-  const { default: videos } = await import("./src/catalogue.json", {
-    with: { type: "json" },
-  });
   const multi = videos.find((m) => m.alternatives?.length);
   if (multi) {
     await page.evaluate(() => {

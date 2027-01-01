@@ -14,7 +14,7 @@ test("only YouTube IDs enter player", () => {
   );
 });
 import { leagueName, leagues } from "./src/leagues.js";
-test("Ten target competitions are accepted", () => {
+test("Nine target competitions are accepted", () => {
   assert.deepEqual(
     [
       "English Premier League",
@@ -23,7 +23,6 @@ test("Ten target competitions are accepted", () => {
       "Italian Serie A",
       "French Ligue 1",
       "Polish Ekstraklasa",
-      "Portuguese Primeira Liga",
       "UEFA Champions League",
       "UEFA Europa League",
       "UEFA Conference League",
@@ -31,6 +30,8 @@ test("Ten target competitions are accepted", () => {
     leagues,
   );
   for (const name of [
+    "Primeira Liga",
+    "Portuguese Primeira Liga",
     "Eredivisie",
     "Brazilian Serie A",
     "French Ligue 2",
@@ -87,4 +88,183 @@ test("Team names, aliases, accents and two-team queries", () => {
   ])
     assert(fixtureMatches(fixture, q));
   assert(!fixtureMatches("Barcelona vs Valencia", "real barca"));
+});
+
+test("Only clips are published, without a 20-match cap", () => {
+  const games = Array.from({ length: 40 }, (_, i) => ({
+    fixtureId: String(i),
+    league: "Premier League",
+    title: "Home vs Team " + i,
+    date: "2026-10-10",
+    id: i < 30 ? "video" + i : null,
+  }));
+  const result = catalogue(games);
+  assert.equal(result.length, 30);
+  assert(result.every((m) => m.id));
+});
+import { seasonRounds, retryRound } from "./backend/rounds.mjs";
+import { reviewedLabel } from "./backend/verify.mjs";
+test("Older missing rounds rotate after a day, skipping the current pair", () => {
+  const missing = [
+    { round: "5", stamp: 0 },
+    { round: "3", stamp: 100 },
+    { round: "1", stamp: 10 },
+  ];
+  assert.equal(retryRound([5, 4, 3, 2, 1], missing, 90000000), "1");
+  assert.equal(retryRound([5, 4, 3, 2, 1], missing, 80000000), undefined);
+});
+test("Only a reviewed fixture can use its club's unlabeled short recap", () => {
+  const clip = { title: "AFC Bournemouth 0-2 Hull City", duration: 127 };
+  const title = "Bournemouth vs Hull City";
+  assert(
+    isHighlight(reviewedLabel("AxuvzuP3k_E", "2026-12-05", title, clip), 127),
+  );
+  assert.equal(
+    reviewedLabel("AxuvzuP3k_E", "2026-12-06", title, clip),
+    clip.title,
+  );
+  assert.equal(
+    reviewedLabel("AxuvzuP3k_E", "2026-12-05", title, {
+      ...clip,
+      duration: 5400,
+    }),
+    clip.title,
+  );
+});
+test("Club titles in Catalan and Serbian", () => {
+  assert(isHighlight("RESUM J1 Espanyol 3-0 Levante", 176));
+  assert(!isHighlight("RESUM J1 Espanyol 3-0 Levante FULL MATCH", 176));
+  assert(
+    matchesFixture("Valencia vs Espanyol", "VALENCIA CF ANTE EL RCDESPANYOL"),
+  );
+  assert(
+    matchesFixture(
+      "Crvena Zvezda vs FC Copenhagen",
+      "Црвена звезда - Копенхаген 2:2",
+    ),
+  );
+});
+test("A postponed fixture does not hide earlier or subsequent rounds", () => {
+  const rounds = seasonRounds("4422", "4", 17);
+  assert.deepEqual(rounds.slice(0, 3), [17, 4, 18]);
+  assert.deepEqual(
+    rounds.sort((a, b) => a - b),
+    Array.from({ length: 18 }, (_, i) => i + 1),
+  );
+  assert.equal(seasonRounds("4328", "38", 37).length, 38);
+  assert.deepEqual(seasonRounds("5071", "6", 5), [6, 5, 4, 3, 2, 1]);
+});
+
+import { isHighlight } from "./backend/match.mjs";
+test("Reject replays, long recordings, live streams and unrelated clips", () => {
+  assert(isHighlight("Match Highlights", 420));
+  assert(isHighlight("SKRO\u0301T", 210));
+  assert(!isHighlight("Full match and highlights", 600));
+  assert(!isHighlight("Highlights", 5400));
+  assert(!isHighlight("Highlights", Infinity));
+  assert(!isHighlight("Press conference", 240));
+});
+
+import { matchesFixture } from "./backend/team-names.mjs";
+test("Correct highlight title must identify both clubs", () => {
+  assert(
+    matchesFixture(
+      "Hamburg vs Borussia Mönchengladbach",
+      "Hamburger SV - Borussia M'Gladbach | Highlights",
+    ),
+  );
+  assert(
+    !matchesFixture(
+      "Paderborn vs Elversberg",
+      "Stuttgart - Union Berlin | Highlights",
+    ),
+  );
+  assert(
+    !matchesFixture(
+      "Chelsea vs Brighton and Hove Albion",
+      "Chelsea 6-4 WSW | Highlights",
+    ),
+  );
+});
+
+import { descriptionConfirms } from "./backend/verify.mjs";
+test("A club description must introduce the actual match highlights", () => {
+  const game = "Tottenham Hotspur vs Bournemouth";
+  assert(
+    descriptionConfirms(
+      game,
+      "Watch highlights from Spurs win against Bournemouth",
+    ),
+  );
+  assert(
+    !descriptionConfirms(
+      game,
+      "Subscribe for highlights from Spurs against Bournemouth",
+    ),
+  );
+  assert(!descriptionConfirms(game, "Highlights as Spurs win against Chelsea"));
+});
+
+import { includeUEFA } from "./backend/uefa.mjs";
+test("UEFA qualifiers require a Polish participant regardless of home advantage", () => {
+  assert.equal(includeUEFA({ qualifying: true, polish: false }), false);
+  assert.equal(includeUEFA({ qualifying: true, polish: true }), true);
+  assert.equal(includeUEFA({ qualifying: false, polish: false }), true);
+});
+
+import { vsportsClip } from "./backend/vsports.mjs";
+test("VSPORTS requires a verified standalone recap for the right match", () => {
+  const game = {
+    league: "Primeira Liga",
+    round: "1",
+    home: "Porto",
+    away: "Alverca",
+  };
+  const url =
+    "https://vsports.pt/vsports/embd/liga-portugal-betclic-1-j-resumo-fc-porto-2-0-alverca-128333?autostart=false";
+  const image =
+    "https://vsports-images.ams3.cdn.digitaloceanspaces.com/images/thumbnails/video/vsports/liga/2627/128333_1.jpeg";
+  assert.equal(vsportsClip(game, url, image, 250).id, "vsports-128333");
+  assert(!vsportsClip({ ...game, away: "Benfica" }, url, image, 250));
+  assert(!vsportsClip({ ...game, round: "2" }, url, image, 250));
+  assert(!vsportsClip(game, url.replace("resumo", "golo"), image, 250));
+  assert(!vsportsClip(game, url, image, NaN));
+  assert(!vsportsClip(game, url, image, 5400));
+});
+
+test("Regional club highlights must describe the right match", () => {
+  assert(isHighlight("Sažetak | Midtjylland 0:0 Hajduk", 118));
+  assert(isHighlight("SESTŘIH: Bournemouth vs. FC Viktoria Plzeň", 210));
+  assert(!isHighlight("Liga Next Gen | Resumo Moreirense - Braga", 210));
+  const title = "Црвена звезда - Трабзонспор 2:1, најбољи моменти";
+  assert(isHighlight(title, 118));
+  assert(matchesFixture("Crvena Zvezda vs Trabzonspor", title));
+  assert(!matchesFixture("Crvena Zvezda vs Gent", title));
+});
+
+import { publicationMatches } from "./backend/match.mjs";
+test("Delayed match highlights require a matching date in the title", () => {
+  const stamp = Date.parse("2026-12-14T16:30:00Z");
+  assert(publicationMatches("2026-12-10", stamp, "FC Twente (10-12-2026)"));
+  assert(publicationMatches("2026-12-10", stamp, "Highlights | 2026.12.10"));
+  assert(!publicationMatches("2026-12-10", stamp, "FC Twente highlights"));
+  assert(!publicationMatches("2026-12-13", stamp, "FC Twente (10-12-2026)"));
+});
+import { forOrigin, pagesOrigin } from "./src/playback.js";
+test("Domain-specific clips only appear where they were confirmed", () => {
+  const pageClip = { id: "f6J5uTffqso" };
+  const shared = { id: "qp9QJqYmfYU" };
+  const rows = [pageClip, shared];
+  assert.deepEqual(forOrigin(rows, pagesOrigin), rows);
+  assert.deepEqual(forOrigin(rows, "http://localhost:5173"), [shared]);
+  const [backup] = forOrigin(
+    [{ ...pageClip, alternatives: [shared.id] }],
+    "http://localhost:5173",
+  );
+  assert.equal(backup.id, shared.id);
+  assert.deepEqual(backup.alternatives, []);
+});
+test("Slovak match recaps are supported but full replays are excluded", () => {
+  assert(isHighlight("Zostrih | GKS Katowice - MSK Zilina", 262));
+  assert(!isHighlight("Zostrih | GKS Katowice - MSK Zilina", 5400));
 });

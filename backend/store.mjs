@@ -16,7 +16,6 @@ export const competitions = {
   4332: "Serie A",
   4334: "Ligue 1",
   4422: "Ekstraklasa",
-  4344: "Primeira Liga",
   4480: "Champions League",
   4481: "Europa League",
   5071: "Conference League",

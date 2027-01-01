@@ -1,11 +1,11 @@
 ﻿import { all } from "./store.mjs";
-import { publish, seed } from "./publish.mjs";
+import { publish, seed, read } from "./publish.mjs";
 seed();
 publish();
 console.table(
-  all(`SELECT league,season,round,sum(finished) played,
-sum(finished AND EXISTS(SELECT 1 FROM clips WHERE game=g.id AND state='ok')) available
-FROM games g GROUP BY league,season,round ORDER BY league,MAX(date) DESC`),
+  Object.entries(read(".local/coverage.json")).map(
+    ([group, { played, available }]) => ({ group, played, available }),
+  ),
 );
 console.log(
   "Club channels",

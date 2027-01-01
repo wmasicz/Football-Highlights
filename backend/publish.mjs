@@ -1,4 +1,5 @@
-﻿import { readFileSync, writeFileSync } from "node:fs";
+﻿import { supplement } from "./uefa.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { all, db, run } from "./store.mjs";
 import { catalogue, leagues } from "../src/leagues.js";
 export const read = (file) =>
@@ -8,7 +9,11 @@ db.exec(
 );
 export function seed() {
   for (const { id, title, league, date } of read("src/catalogue.json")) {
-    if (!all("SELECT id FROM clips WHERE id=?", id).length)
+    if (
+      id &&
+      !id.startsWith("vsports-") &&
+      !all("SELECT id FROM clips WHERE id=?", id).length
+    )
       run(
         "INSERT OR IGNORE INTO manual VALUES(?,?,?,?)",
         id,
@@ -55,9 +60,12 @@ export function publish() {
     if (Object.keys(badges).length)
       writeFileSync("src/badges.json", JSON.stringify(badges, null, 2));
   }
-  const games = all(
-    "SELECT g.*, (SELECT id FROM clips WHERE game=g.id AND state='ok' ORDER BY checked DESC LIMIT 1) video FROM games g WHERE finished=1 ORDER BY date DESC",
+  const games = supplement(
+    all(
+      "SELECT g.*, (SELECT id FROM clips WHERE game=g.id AND state='ok' ORDER BY checked DESC LIMIT 1) video FROM games g WHERE league!='Primeira Liga' AND finished=1 ORDER BY date DESC",
+    ),
   );
+
   const groups = {};
   for (const g of games) {
     const k = [g.league, g.season, g.round].join(" / ");
@@ -72,14 +80,19 @@ export function publish() {
     ...games
       .filter((g) => g.video)
       .map((g) => {
-        const alternatives = all(
-          "SELECT id FROM clips WHERE game=? AND state='ok' AND id!=? ORDER BY checked DESC",
-          g.id,
-          g.video,
-        ).map((row) => row.id);
+        const alternatives = !g.video
+          ? []
+          : all(
+              "SELECT id FROM clips WHERE game=? AND state='ok' AND id!=? ORDER BY checked DESC",
+              g.id,
+              g.video,
+            ).map((row) => row.id);
         return {
           league: g.league,
           title: g.home + " vs " + g.away,
+          fixtureId: g.id,
+          season: g.season,
+          round: g.round,
           id: g.video,
           date: g.date,
           ...(alternatives.length ? { alternatives } : {}),

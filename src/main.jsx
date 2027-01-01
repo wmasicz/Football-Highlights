@@ -2,12 +2,14 @@
 import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import matches from "./catalogue.json";
+import catalogueRows from "./catalogue.json";
+import { forOrigin } from "./playback.js";
 import "./style.css";
 
 import { leagues } from "./leagues.js";
 import TeamSearch from "./TeamSearch";
 import { fixtureMatches, canonical } from "./search";
+const matches = forOrigin(catalogueRows, location.origin);
 const teams = [
   ...new Set(matches.flatMap((m) => m.title.split(" vs ").map(canonical))),
 ];
@@ -145,7 +147,16 @@ function Player({ match, onClose }) {
       </form>
       <small>{match.league}</small>
       <h2>{match.title}</h2>
-      <Video match={match} />{" "}
+      {match.embed ? (
+        <iframe
+          title={match.title}
+          src={match.embed}
+          allow="fullscreen; picture-in-picture"
+          allowFullScreen
+        />
+      ) : (
+        <Video match={match} />
+      )}
     </dialog>
   );
 }
@@ -157,13 +168,11 @@ import serieA from "./marks/serie-a.png";
 import ligue1 from "./marks/ligue-1.png";
 
 import ekstraklasa from "./marks/196.png";
-import portugal from "./marks/61.png";
 import champions from "./marks/42.png";
 import europa from "./marks/73.png";
 import conference from "./marks/10216.png";
 const logos = {
   Ekstraklasa: ekstraklasa,
-  "Primeira Liga": portugal,
   "Champions League": champions,
   "Europa League": europa,
   "Conference League": conference,
@@ -361,7 +370,7 @@ function App() {
           aria-label="League"
           className={"league-bar" + (expanded ? " expanded" : "")}
         >
-          {[["", ...leagues.slice(0, 7)], leagues.slice(7)].map((group, i) => (
+          {[["", ...leagues.slice(0, 6)], leagues.slice(6)].map((group, i) => (
             <div
               className="league-row"
               key={i}
@@ -452,7 +461,9 @@ function App() {
             <span className="cover">
               <img
                 loading="lazy"
-                src={"https://i.ytimg.com/vi/" + m.id + "/hqdefault.jpg"}
+                src={
+                  m.image ?? "https://i.ytimg.com/vi/" + m.id + "/hqdefault.jpg"
+                }
                 alt=""
               />
               <b>▶</b>

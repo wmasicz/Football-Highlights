@@ -1,4 +1,5 @@
-﻿import { spawn } from "node:child_process";
+﻿import { refreshUEFA } from "./uefa.mjs";
+import { spawn } from "node:child_process";
 import { run, db } from "./store.mjs";
 db.exec(
   "CREATE TABLE IF NOT EXISTS jobs(name TEXT PRIMARY KEY,started INTEGER,finished INTEGER)",
@@ -9,12 +10,16 @@ db.exec(
 const interval = 4 * 3600000;
 
 const watch = process.argv.includes("--watch");
-function stage(script) {
+function stage(script, ...args) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ["backend/" + script + ".mjs"], {
-      stdio: "inherit",
-      windowsHide: true,
-    });
+    const child = spawn(
+      process.execPath,
+      ["backend/" + script + ".mjs", ...args],
+      {
+        stdio: "inherit",
+        windowsHide: true,
+      },
+    );
     child.once("error", reject);
     child.once("exit", (code) => resolve(code));
   });
@@ -31,10 +36,13 @@ async function refresh() {
   );
   if (!lock.changes) return;
   try {
+    const now = new Date();
+    await refreshUEFA(now.getFullYear() + Number(now.getMonth() >= 6));
     const fixtures = await stage("fixtures");
     if (fixtures === 0) {
       await stage("handles");
       await stage("channels");
+      await stage("broadcasts", "--recent");
     } else console.warn("Partial fixture sync", fixtures);
     if ((await stage("process")) !== 0)
       throw Error("Playback validation failed");

@@ -192,8 +192,7 @@ b {
 .league-bar .ligue-mark {
   transform: scale(1.35);
 }
-.league-bar button[aria-pressed="true"][data-label="Conference League"] img,
-.league-bar button[aria-pressed="true"][data-label="Primeira Liga"] img {
+.league-bar button[aria-pressed="true"][data-label="Conference League"] img {
   background: #18232c;
   border-radius: 50%;
   box-shadow: 0 0 0 2px #18232c;

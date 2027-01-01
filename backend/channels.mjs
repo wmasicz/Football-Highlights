@@ -17,7 +17,6 @@ if (
     "Spanish La Liga",
     "English Premier League",
     "Polish Ekstraklasa",
-    "Portuguese Primeira Liga",
     "German Bundesliga",
     "Italian Serie A",
     "French Ligue 1",
@@ -34,7 +33,7 @@ if (
   }
 }
 const due = all(
-  `SELECT DISTINCT c.* FROM clubs c JOIN games g ON c.id IN(g.homeId,g.awayId) WHERE c.checked<? ORDER BY c.checked,g.league IN ('Premier League','Bundesliga','Serie A','La Liga','Ligue 1') DESC,g.league IN ('Ekstraklasa','Primeira Liga') DESC LIMIT 16`,
+  `SELECT DISTINCT c.* FROM clubs c JOIN games g ON c.id IN(g.homeId,g.awayId) WHERE g.league!='Primeira Liga' AND c.checked<? ORDER BY c.checked,g.league IN ('Premier League','Bundesliga','Serie A','La Liga','Ligue 1') DESC,g.league='Ekstraklasa' DESC LIMIT 16`,
   now - 30 * 86400000,
 );
 if (!process.argv.includes("--feeds-only"))
@@ -72,7 +71,7 @@ if (!process.argv.includes("--discover-only"))
     try {
       const xml = await youtube("/feeds/videos.xml?channel_id=" + club.channel);
       const games = all(
-        "SELECT * FROM games WHERE finished=1 AND ? IN(homeId,awayId)",
+        "SELECT * FROM games WHERE finished=1 AND league!='Primeira Liga' AND ? IN(homeId,awayId)",
         club.id,
       );
       for (const entry of xml.split("<entry>").slice(1)) {
