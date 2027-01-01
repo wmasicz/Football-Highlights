@@ -378,6 +378,15 @@
   },
   {
     "league": "Premier League",
+    "title": "Bournemouth vs Coventry City",
+    "fixtureId": "2494150",
+    "season": "2026-2027",
+    "round": "16",
+    "id": "F6GNpdvTOz4",
+    "date": "2026-12-19"
+  },
+  {
+    "league": "Premier League",
     "title": "Liverpool vs Tottenham Hotspur",
     "fixtureId": "2494151",
     "season": "2026-2027",
@@ -7717,6 +7726,15 @@
   },
   {
     "league": "La Liga",
+    "title": "Deportivo Alavés vs Valencia",
+    "fixtureId": "2506223",
+    "season": "2026-2027",
+    "round": "6",
+    "id": "nj7Vh2UqshQ",
+    "date": "2026-09-15"
+  },
+  {
+    "league": "La Liga",
     "title": "Rayo Vallecano vs Espanyol",
     "fixtureId": "2506227",
     "season": "2026-2027",
@@ -8975,6 +8993,18 @@
     "alternatives": [
       "ql2ga4UPtsE",
       "u7dUrTt4_FM"
+    ]
+  },
+  {
+    "league": "La Liga",
+    "title": "Barcelona vs Rayo Vallecano",
+    "fixtureId": "2506189",
+    "season": "2026-2027",
+    "round": "3",
+    "id": "h6LjG_q1tgY",
+    "date": "2026-08-31",
+    "alternatives": [
+      "D8HKDRBho3w"
     ]
   },
   {
