@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node backend/dev.mjs",
     "build": "vite build --base=./",
+    "postbuild": "node check-layout.mjs --ci-only",
     "preview": "vite preview",
     "test": "node --test",
     "smoke": "node smoke.mjs",

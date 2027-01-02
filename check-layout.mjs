@@ -1,0 +1,77 @@
+﻿import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+if (process.argv.includes("--ci-only") && !process.env.GITHUB_ACTIONS)
+  process.exit(0);
+const browser = await chromium.launch({
+  channel: process.platform === "linux" ? "chrome" : "msedge",
+});
+const live = process.argv.includes("--live");
+try {
+  const page = await browser.newPage();
+  const base = live
+    ? "https://wmasicz.github.io/Football-Highlights/beta/"
+    : "http://127.0.0.1:5173/";
+  if (!live) {
+    await page.route("**/*", (route) => {
+      const url = route.request().url();
+      if (!url.startsWith(base)) return route.abort();
+      return route.fulfill({
+        path: "dist/" + (url.slice(base.length) || "index.html"),
+      });
+    });
+  }
+  await page.goto(base + (live ? "?layout=" + Date.now() : ""), {
+    waitUntil: "domcontentloaded",
+  });
+  for (const [width, height] of [
+    [1512, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const league of ["Ekstraklasa", "Ligue 1"]) {
+      const toggle = page.locator(".competition-toggle");
+      if (await toggle.isVisible()) await toggle.click();
+      await page
+        .locator("#competitions")
+        .getByRole("button", { name: league, exact: true })
+        .click();
+      await page
+        .locator(".card small")
+        .first()
+        .getByText(league, { exact: true })
+        .waitFor();
+      const sizes = await page.locator(".card").evaluateAll((cards) =>
+        cards.map((card) => {
+          const cover = card.querySelector(".cover");
+          const img = cover.querySelector("img");
+          const box = cover.getBoundingClientRect();
+          return [
+            box.width,
+            box.height,
+            card.clientWidth,
+            img.offsetParent === cover,
+            Math.abs(img.getBoundingClientRect().width - box.width) < 1,
+          ];
+        }),
+      );
+      assert.ok(sizes.length > 0);
+      for (const [w, h, card, contained, fits] of sizes)
+        assert.ok(
+          w > 0 &&
+            Math.abs(w - card) < 1 &&
+            Math.abs(h - (w * 9) / 16) < 1 &&
+            contained &&
+            fits,
+          league + " " + JSON.stringify(sizes[0]),
+        );
+      if (live)
+        await page
+          .locator(".cover img")
+          .first()
+          .evaluate((img) => img.decode());
+      console.log(width, league, sizes.length, sizes[0]);
+    }
+  }
+} finally {
+  await browser.close();
+}
