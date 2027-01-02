@@ -30,7 +30,7 @@ async function refresh() {
     for (const [script, ...args] of [
       ["fixtures"],
       ["handles"],
-      ["channels"],
+      ["channels", "--recent"],
       ["broadcasts", "--recent"],
       ["process"],
     ]) {

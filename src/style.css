@@ -215,6 +215,26 @@ b {
 .heading {
   margin-bottom: 8px;
 }
+.pending-games {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  background: #172129;
+  font-size: 15px;
+}
+.pending-games strong {
+  color: var(--accent);
+  font-size: 13px;
+}
+.pending-games div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 5px;
+}
+.pending-games time {
+  white-space: nowrap;
+}
 .card {
   scroll-margin-top: 85px;
 }

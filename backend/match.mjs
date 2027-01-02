@@ -29,7 +29,7 @@ export function isHighlight(title, duration) {
     isHighlightTitle(title)
   );
 }
-function isHighlightTitle(title) {
+export function isHighlightTitle(title) {
   if (/المباراة كاملة|مباراة كاملة|للسيدات|ودية|محاكاة/.test(title)) return false;
   const text =
     " " +

@@ -1,5 +1,11 @@
 ﻿import { api, all, run, addClip } from "./store.mjs";
-import { belongs, channelPath } from "./match.mjs";
+import { matchesFixture } from "./team-names.mjs";
+import {
+  belongs,
+  channelPath,
+  isHighlightTitle,
+  publicationMatches,
+} from "./match.mjs";
 const now = Date.now();
 async function youtube(path) {
   const r = await fetch("https://www.youtube.com" + path, {
@@ -106,4 +112,42 @@ if (!process.argv.includes("--discover-only"))
 if (process.env.ROLLING_SYNC === "1" && attempts && !successes) {
   console.warn("::warning::No club feed responded");
   process.exitCode = 1;
+}
+
+// Channel feeds can expose new recaps before search indexes them.
+if (process.argv.includes("--recent")) {
+  const feeds = [
+    ["UCBJeMCIeLQos7wacox4hmLQ", ["Serie A"]],
+    ["UCTv-XvfzLX3i4IGWAm4sbmA", ["La Liga"]],
+    [
+      "UCTVB8m2FcbwBsi6DHsGSuVw",
+      ["La Liga", "Premier League", "Champions League"],
+    ],
+  ];
+  const targets = all(
+    "SELECT * FROM games WHERE finished=1 AND date>=?",
+    new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10),
+  ).filter((g) => !covered.has(g.id));
+  for (const [channel, leagues] of feeds) {
+    const fixtures = targets.filter((g) => leagues.includes(g.league));
+    if (!fixtures.length) continue;
+    try {
+      const xml = await youtube("/feeds/videos.xml?channel_id=" + channel);
+      for (const entry of xml.split("<entry>").slice(1)) {
+        const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
+        const title = entry.match(/<title>(.*?)<\/title>/)?.[1];
+        const stamp = Date.parse(entry.match(/<published>(.*?)</)?.[1]);
+        if (!id || !title || !isHighlightTitle(title)) continue;
+        const hits = fixtures.filter(
+          (g) =>
+            publicationMatches(g.date, stamp, title) &&
+            matchesFixture(g.home + " vs " + g.away, title),
+        );
+        if (hits.length === 1) addClip(id, hits[0].id, channel);
+      }
+    } catch (error) {
+      console.warn("Broadcaster feed unavailable", channel, error.message);
+      if (error.message.includes("429")) break;
+    }
+  }
 }

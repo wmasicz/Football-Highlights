@@ -3,6 +3,7 @@ import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalogueRows from "./catalogue.json";
+import awaiting from "./awaiting.json";
 import { forOrigin } from "./playback.js";
 import "./style.css";
 
@@ -11,7 +12,11 @@ import TeamSearch from "./TeamSearch";
 import { fixtureMatches, canonical } from "./search";
 const matches = forOrigin(catalogueRows, location.origin);
 const teams = [
-  ...new Set(matches.flatMap((m) => m.title.split(" vs ").map(canonical))),
+  ...new Set(
+    [...matches, ...awaiting].flatMap((m) =>
+      m.title.split(" vs ").map(canonical),
+    ),
+  ),
 ];
 let api;
 function loadPlayer() {
@@ -325,6 +330,13 @@ function App() {
   const filtered = matches.filter(
     (m) => (!league || league === m.league) && fixtureMatches(m.title, query),
   );
+  const pending = awaiting.filter(
+    (m) =>
+      (league ? m.league === league : searching) &&
+      fixtureMatches(m.title, query) &&
+      Date.parse(m.date) >= Date.now() - 48 * 3600000 &&
+      !catalogueRows.some((row) => row.fixtureId === m.fixtureId),
+  );
   return (
     <main>
       <header>
@@ -447,7 +459,23 @@ function App() {
           }}
         />
       </div>
-      {filtered.length === 0 && (
+      {pending.length > 0 && (
+        <section className="pending-games" aria-label="Awaiting highlights">
+          <strong>Full time · Awaiting highlights</strong>
+          {pending.map((m) => (
+            <div key={m.fixtureId}>
+              {m.title}{" "}
+              <time dateTime={m.date}>
+                {new Date(m.date + "T12:00").toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </time>
+            </div>
+          ))}
+        </section>
+      )}
+      {!pending.length && filtered.length === 0 && (
         <p role="status">No matches found. Try another team or league.</p>
       )}
       <div className="grid">

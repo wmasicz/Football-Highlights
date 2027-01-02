@@ -1,6 +1,7 @@
 ﻿import { supplement } from "./uefa.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { clubEmbed } from "./club-embeds.mjs";
+import { saveWaiting } from "./waiting.mjs";
 import { ligue1Embed } from "./ligue1.mjs";
 import { all, db, run } from "./store.mjs";
 import { catalogue, leagues } from "../src/leagues.js";
@@ -105,8 +106,10 @@ export function publish() {
         };
       }),
   ]);
-  if (rows.length)
+  if (rows.length) {
+    saveWaiting(games, rows);
     writeFileSync("src/catalogue.json", JSON.stringify(rows, null, 2) + "\n");
+  }
   console.log(
     leagues
       .map((name) => name + ": " + rows.filter((m) => m.league === name).length)

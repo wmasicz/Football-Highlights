@@ -428,3 +428,61 @@ test("local workers respect locks, retry failure and record only successful sync
   assert.ok(b.start(280 * minute));
   db.close();
 });
+
+import { confirmedFinal } from "./backend/finals.mjs";
+import { waitingFixtures } from "./backend/waiting.mjs";
+test("secondary results need a full-time signal, matching kickoff and ordered teams", () => {
+  const game = {
+    dateEvent: "2027-01-02",
+    strTime: "11:30:00",
+    strHomeTeam: "Cagliari",
+    strAwayTeam: "Genoa",
+  };
+  const event = {
+    date: "2027-01-02T11:30Z",
+    status: { type: { completed: true, name: "STATUS_FULL_TIME" } },
+    competitions: [
+      {
+        competitors: [
+          { homeAway: "home", team: { name: "Cagliari" } },
+          { homeAway: "away", team: { name: "Genoa" } },
+        ],
+      },
+    ],
+  };
+  assert.ok(confirmedFinal(game, [event]));
+  assert.ok(!confirmedFinal({ ...game, strHomeTeam: "Genoa" }, [event]));
+  assert.ok(!confirmedFinal({ ...game, strTime: "11:00:00" }, [event]));
+  assert.ok(
+    !confirmedFinal(game, [
+      {
+        ...event,
+        status: { type: { completed: false, name: "STATUS_SECOND_HALF" } },
+      },
+    ]),
+  );
+});
+test("waiting list excludes live, old and already playable matches", () => {
+  const g = {
+    id: "42",
+    home: "Cagliari",
+    away: "Genoa",
+    date: "2027-01-02",
+    league: "Serie A",
+    finished: 1,
+  };
+  const now = Date.parse("2027-01-02T16:00Z");
+  assert.equal(
+    waitingFixtures(
+      [
+        g,
+        { ...g, id: "43", finished: 0 },
+        { ...g, id: "44", date: "2026-12-20" },
+      ],
+      [],
+      now,
+    ).length,
+    1,
+  );
+  assert.deepEqual(waitingFixtures([g], [{ fixtureId: "42" }], now), []);
+});

@@ -1,4 +1,5 @@
-﻿import { api, competitions, run, addClip, all } from "./store.mjs";
+import { secondaryFinal } from "./finals.mjs";
+import { api, competitions, run, addClip, all } from "./store.mjs";
 import { seasonRounds, retryRound, rollingRounds } from "./rounds.mjs";
 import { recent } from "../src/feed.js";
 const requested = process.argv.slice(2);
@@ -117,7 +118,7 @@ for (
             "Match Finished",
             "After Extra Time",
             "After Penalties",
-          ].includes(m.strStatus),
+          ].includes(m.strStatus) || (await secondaryFinal(m)),
         );
         if (
           rolling &&

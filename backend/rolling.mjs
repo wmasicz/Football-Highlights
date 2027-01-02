@@ -1,6 +1,7 @@
 ﻿import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { appendVerified } from "./append.mjs";
+import { saveWaiting } from "./waiting.mjs";
 
 // Run in a fresh checkout. Never use a developer's persistent SQLite database.
 if (existsSync(".local/football.sqlite"))
@@ -36,7 +37,7 @@ if (
   throw Error("No usable round responses");
 const known = new Set(previous.map((x) => x.fixtureId));
 stage("handles");
-stage("channels", "--feeds-only");
+stage("channels", "--feeds-only", "--recent");
 stage("broadcasts", "--recent");
 const missing = supplement([...games]).filter(
   (g) => !known.has(g.id) && Date.parse(g.date) >= Date.now() - 14 * 86400000,
@@ -55,6 +56,7 @@ const additions = verified.map((row) => {
   return { ...row, fixtureId: g.id, season: g.season, round: g.round };
 });
 const next = appendVerified(previous, additions);
+saveWaiting(missing, next);
 if (queue.length && !verified.length) {
   console.warn("::warning::No candidate passed playback and metadata checks");
   if (queue.length >= 3) warnings.push("playback");
