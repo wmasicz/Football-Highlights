@@ -41,26 +41,24 @@ time {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.24em;
-  white-space: nowrap;
-  font-size: clamp(24px, 2.4vw, 28px);
-  letter-spacing: -0.035em;
-  line-height: 1.2;
+  gap: 2%;
+  width: min(510px, calc(100% - 330px));
   margin: 0;
 }
-.brand-mark svg {
-  display: block;
-  height: 1.55em;
-  width: auto;
-  color: var(--accent);
-  overflow: visible;
+.brand-mark {
+  width: 8%;
 }
 .brand-text {
-  overflow: hidden;
-  padding-right: 0.09em;
+  width: 90%;
 }
-.brand-text span {
-  display: inline-block;
+.brand svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.brand-mark svg {
+  color: var(--accent);
 }
 button,
 input {
@@ -595,7 +593,7 @@ dialog {
 }
 @media (max-width: 680px) {
   header .brand {
-    font-size: min(8.25vw, 34px);
+    width: min(100%, 510px);
   }
   header {
     flex-direction: column;

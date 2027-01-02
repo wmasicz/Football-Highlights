@@ -65,10 +65,10 @@ try {
   await p.goto(base, { waitUntil: "domcontentloaded" });
   const brand = p.getByRole("heading", { name: "Football Highlights" });
   await brand.waitFor();
-  assert.equal(await brand.locator(".brand-text span").count(), 18);
+  assert.equal(await brand.locator(".brand-text path").count(), 23);
   assert.equal(await p.locator(".card").count(), 0);
   assert.doesNotMatch(await p.locator("body").innerText(), /loading highlights/i);
-  assert.equal(await brand.locator("path").evaluate(el => getComputedStyle(el).fill), "rgb(187, 245, 76)");
+  assert.equal(await brand.locator(".brand-mark path").evaluate(el => getComputedStyle(el).fill), "rgb(187, 245, 76)");
   release();
   await p.locator(".waiting").waitFor();
   await p.getByLabel("Available only").check();
@@ -78,7 +78,7 @@ try {
   assert.equal(await p.locator(".thumbnail").count(), 0);
   await p.emulateMedia({ reducedMotion: "reduce" });
   await p.reload();
-  assert.equal(await brand.locator(".brand-text span").last().evaluate(el => getComputedStyle(el).transform), "none");
+  assert.equal(await brand.locator(".brand-text path").last().evaluate(el => getComputedStyle(el).strokeDasharray), "none");
   await p.locator(".waiting").waitFor();
   assert(await p.getByLabel("Hide spoilers").isChecked());
   await p.getByLabel("Hide spoilers").uncheck();
