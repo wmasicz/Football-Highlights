@@ -1,0 +1,85 @@
+﻿name: Refresh football highlights
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: [.github/workflows/highlights.yml]
+
+concurrency:
+  group: football-highlights-beta
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: modernization
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: node --test feed.test.js
+      - name: Fetch results and verify highlights
+        run: node backend/rolling.mjs
+      - run: npm run build
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: published
+          persist-credentials: false
+      - name: Publish only the beta site and verified catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh auth setup-git
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- src/catalogue.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add verified match highlights'
+            git push origin HEAD:modernization
+          fi
+          test "$(git ls-remote origin refs/heads/modernization | cut -f1)" = "$(git rev-parse HEAD)"
+          sed -i 's|<title>Football Highlights</title>|<title>Football Highlights \| Beta</title><meta name="robots" content="noindex" />|' dist/index.html
+          rsync -a --delete dist/ published/beta/
+          cd published
+          git add -- beta
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh Football Highlights beta'
+            git push origin HEAD:gh-pages
+          fi
+          # Push events from GITHUB_TOKEN do not start a Pages build.
+          url="https://wmasicz.github.io/Football-Highlights/beta/"
+          script=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' beta/index.html | head -1)
+          test -n "$script"
+          live() {
+            curl -fsSL --max-time 20 "$url?run=$GITHUB_RUN_ID-$1" | grep -Fq "$script" &&
+            curl -fsSL --max-time 30 "$url$script" -o /dev/null
+          }
+          if ! live 0; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+            for attempt in {1..20}; do
+              sleep 15
+              if live "$attempt"; then break; fi
+            done
+            live final
+          fi
+      - name: Report partial refresh
+        run: |
+          if test -s .local/incomplete; then
+            cat .local/incomplete
+            exit 1
+          fi
