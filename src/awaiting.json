@@ -4,33 +4,99 @@
     "league": "Serie A",
     "title": "Fiorentina vs Lazio",
     "date": "2027-01-02",
+    "since": "2027-01-02T16:09:42.000Z",
     "season": "2026-2027",
     "round": "17",
     "homeId": "133674",
-    "awayId": "133668",
-    "since": "2027-01-02T16:09:42.000Z"
+    "awayId": "133668"
   },
   {
     "fixtureId": "2482303",
     "league": "Serie A",
     "title": "Torino vs Venezia",
     "date": "2027-01-02",
+    "since": "2027-01-02T16:09:42.000Z",
     "season": "2026-2027",
     "round": "17",
     "homeId": "133687",
-    "awayId": "134234",
-    "since": "2027-01-02T16:09:42.000Z"
+    "awayId": "134234"
+  },
+  {
+    "fixtureId": "2494181",
+    "league": "Premier League",
+    "title": "Liverpool vs Coventry City",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "19",
+    "homeId": "133602",
+    "awayId": "133625"
+  },
+  {
+    "fixtureId": "2494182",
+    "league": "Premier League",
+    "title": "Arsenal vs Ipswich Town",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "19",
+    "homeId": "133604",
+    "awayId": "133622"
+  },
+  {
+    "fixtureId": "2494186",
+    "league": "Premier League",
+    "title": "Brentford vs Crystal Palace",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "19",
+    "homeId": "134355",
+    "awayId": "133632"
+  },
+  {
+    "fixtureId": "2494188",
+    "league": "Premier League",
+    "title": "Nottingham Forest vs Fulham",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "19",
+    "homeId": "133720",
+    "awayId": "133600"
+  },
+  {
+    "fixtureId": "2494189",
+    "league": "Premier League",
+    "title": "Sunderland vs Hull City",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "19",
+    "homeId": "133603",
+    "awayId": "133617"
+  },
+  {
+    "fixtureId": "2506342",
+    "league": "La Liga",
+    "title": "Levante vs Valencia",
+    "date": "2027-01-02",
+    "since": "2027-01-02T17:38:17.497Z",
+    "season": "2026-2027",
+    "round": "18",
+    "homeId": "133732",
+    "awayId": "133725"
   },
   {
     "fixtureId": "2506347",
     "league": "La Liga",
     "title": "Rayo Vallecano vs Atlético Madrid",
     "date": "2027-01-02",
+    "since": "2027-01-02T16:09:42.000Z",
     "season": "2026-2027",
     "round": "18",
     "homeId": "133728",
-    "awayId": "133729",
-    "since": "2027-01-02T16:09:42.000Z"
+    "awayId": "133729"
   },
   {
     "fixtureId": "2594718",
