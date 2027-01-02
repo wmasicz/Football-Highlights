@@ -13,23 +13,19 @@ main {
   margin: auto;
   padding-bottom: 60px;
 }
-header,
-.heading {
+header {
   display: flex;
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-}
-header {
   justify-content: space-between;
   border-bottom: 1px solid #29343c;
-  padding: 22px 0;
+  padding: 14px 0;
 }
 strong {
   font-size: 20px;
 }
 em,
-h1 span,
 small,
 dialog a {
   color: var(--accent);
@@ -41,8 +37,7 @@ time {
   color: #acbdc7;
 }
 h1 {
-  font-size: clamp(34px, 6vw, 66px);
-  letter-spacing: -0.055em;
+  font-size: 20px;
   margin: 0;
 }
 button,
@@ -63,11 +58,6 @@ button[aria-pressed="true"],
 b {
   color: #111b12;
   background: var(--accent);
-}
-.heading {
-  justify-content: space-between;
-  margin: 32px 0 22px;
-  gap: 16px;
 }
 .team-search,
 .league-bar button {
@@ -212,9 +202,6 @@ b {
   background: #0b1115;
   border-bottom: 1px solid #25313a;
 }
-.heading {
-  margin-bottom: 8px;
-}
 .card {
   scroll-margin-top: 85px;
 }
@@ -299,11 +286,6 @@ b {
 @media (max-width: 1079.98px) {
   .league-tip {
     display: none;
-  }
-  .heading {
-    margin: 22px 0 12px;
-    flex-direction: column;
-    align-items: flex-start;
   }
   .team-search {
     min-width: 0;
@@ -713,10 +695,5 @@ dialog {
   }
   to {
     opacity: 1;
-  }
-}
-@media (max-width: 450px) {
-  .heading {
-    gap: 12px;
   }
 }

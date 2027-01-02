@@ -374,13 +374,8 @@ function App({ data, now }) {
   return (
     <main>
       <header>
-        <strong>
-          ⚽ Football <em>Highlights</em>
-        </strong>
-      </header>
-      <div className="heading">
         <h1>
-          Match highlights<span>.</span>
+          ⚽ Football <em>Highlights</em>
         </h1>
         <div className="preferences" role="group" aria-label="Highlight preferences">
           <label>
@@ -399,7 +394,7 @@ function App({ data, now }) {
             Available only
           </label>
         </div>
-      </div>
+      </header>
       <div
         className="toolbar"
         ref={toolbar}
