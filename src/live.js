@@ -26,8 +26,10 @@ export function visibleGames(data, origin, now) {
     if (ready.has(m.fixtureId) || !(age >= 0 && age < 48)) return [];
     return [{ ...m, pending: true, age }];
   });
+  const latest = (m) => m.addedAt ?? m.since ?? m.date ?? "";
   return [...list, ...pending].sort(
     (a, b) =>
+      latest(b).localeCompare(latest(a)) ||
       (b.date ?? "").localeCompare(a.date ?? "") ||
       (a.fixtureId ?? a.id).localeCompare(b.fixtureId ?? b.id),
   );

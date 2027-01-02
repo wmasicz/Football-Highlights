@@ -66,3 +66,4 @@ if (
 run("backend/export.mjs");
 run("check-layout.mjs");
 run("check-refresh.mjs");
+run("check-teams.mjs");

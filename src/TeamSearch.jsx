@@ -1,7 +1,8 @@
-﻿import React, { useState, useRef } from "react";
+import { Star } from "./MyTeams";
+import React, { useState, useRef } from "react";
 import badges from "./badges.json";
 import { normalize, teamMatches } from "./search";
-export default function TeamSearch({ teams, value, onChange }) {
+export default function TeamSearch({ teams, value, onChange, prefs }) {
   const input = useRef();
   const [open, show] = useState(false);
   const [index, focus] = useState(-1);
@@ -96,22 +97,25 @@ export default function TeamSearch({ teams, value, onChange }) {
         hidden={!options.length}
       >
         {options.map((team, i) => (
-          <li
-            key={team}
-            role="option"
-            id={"team-" + i}
-            aria-selected={index === i}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => change(team)}
-          >
-            {badges[team] && (
-              <img
-                src={badges[team]}
-                alt=""
-                onError={(e) => (e.currentTarget.hidden = true)}
-              />
-            )}
-            {team}
+          <li key={team} role="presentation">
+            <span
+              className="team-option"
+              role="option"
+              id={"team-" + i}
+              aria-selected={index === i}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => change(team)}
+            >
+              {badges[team] && (
+                <img
+                  src={badges[team]}
+                  alt=""
+                  onError={(e) => (e.currentTarget.hidden = true)}
+                />
+              )}
+              {team}
+            </span>
+            <Star team={team} prefs={prefs} />
           </li>
         ))}
       </ul>

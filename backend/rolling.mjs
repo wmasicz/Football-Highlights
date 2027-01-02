@@ -1,3 +1,4 @@
+import { stampAdditions } from "./added.mjs";
 import { planRetries, resolveClips } from "./retry.mjs";
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -65,7 +66,7 @@ const { additions, checked } = await resolveClips(
     stage("broadcasts", "--secondary");
   },
 );
-const next = appendVerified(previous, additions);
+const next = stampAdditions(previous, appendVerified(previous, additions));
 saveBacklog(pending, next);
 if (checked && !additions.length) {
   console.warn("::warning::No candidate passed playback and metadata checks");

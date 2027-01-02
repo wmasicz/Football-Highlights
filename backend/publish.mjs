@@ -1,3 +1,4 @@
+import { stampAdditions } from "./added.mjs";
 ﻿import { supplement } from "./uefa.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { clubEmbed } from "./club-embeds.mjs";
@@ -107,6 +108,7 @@ export function publish() {
       }),
   ]);
   if (rows.length) {
+    stampAdditions(read("src/catalogue.json"), rows);
     saveWaiting(games, rows);
     writeFileSync("src/catalogue.json", JSON.stringify(rows, null, 2) + "\n");
   }

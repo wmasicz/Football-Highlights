@@ -1,5 +1,7 @@
+import { ClubBar, useTeams } from "./MyTeams";
+import { clubs, keyOf, isNew, involves, follows } from "./favourites";
 import Brand from "./Brand";
-﻿import { gsap } from "gsap";
+import { gsap } from "gsap";
 import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -29,7 +31,9 @@ function loadPlayer() {
   return api;
 }
 
-function Video({ match }) {
+function Video({ match, onPlayed }) {
+  const played = useRef(onPlayed);
+  played.current = onPlayed;
   const host = useRef();
   const [state, setState] = useState("loading");
   const [source, switchSource] = useState(0);
@@ -58,9 +62,13 @@ function Video({ match }) {
       const ratio = window.devicePixelRatio;
       // Some mobile Chromium views report physical dimensions to the host
       // but give the embedded document a viewport smaller by the pixel ratio.
-      if (!size || ratio <= 1.05 ||
-          Math.abs(size.width * ratio - frame.clientWidth) > 3 ||
-          Math.abs(size.height * ratio - frame.clientHeight) > 3) return;
+      if (
+        !size ||
+        ratio <= 1.05 ||
+        Math.abs(size.width * ratio - frame.clientWidth) > 3 ||
+        Math.abs(size.height * ratio - frame.clientHeight) > 3
+      )
+        return;
       root.style.setProperty("--frame-size", ratio * 100 + "%");
       root.style.setProperty("--frame-limit", 128 / ratio + "vw");
     }
@@ -88,6 +96,7 @@ function Video({ match }) {
               if (!active || data !== 1) return;
               // Apply once on first playback, never on resume or after seeking.
               if (captionTimer === undefined) {
+                played.current();
                 // YouTube can restore an automatic track just after playback starts.
                 captionTimer = setTimeout(() => {
                   target?.setOption?.("captions", "track", {});
@@ -167,7 +176,7 @@ function Video({ match }) {
     </>
   );
 }
-function Player({ match, onClose }) {
+function Player({ match, onClose, onPlayed, unread }) {
   const ref = useRef();
   useEffect(() => {
     ref.current.showModal();
@@ -188,7 +197,10 @@ function Player({ match, onClose }) {
           allowFullScreen
         />
       ) : (
-        <Video match={match} />
+        <Video match={match} onPlayed={onPlayed} />
+      )}
+      {match.embed && unread && (
+        <button onClick={onPlayed}>Mark as seen</button>
       )}
     </dialog>
   );
@@ -226,6 +238,12 @@ function App({ data, now, available, spoilers }) {
     ],
     [matches],
   );
+  const prefs = useTeams(matches);
+  const [mine, view] = useState(false);
+  const [club, choose] = useState("");
+  const active = follows(prefs.saved, club) ? club : "";
+  const fresh = matches.filter((m) => isNew(prefs.saved, m));
+  const unread = new Set(fresh.map(keyOf));
   const [savedLeague, setSavedLeague] = useState("");
   const [searchLeague, setSearchLeague] = useState("");
   const [expanded, expand] = useState(false);
@@ -340,7 +358,7 @@ function App({ data, now, available, spoilers }) {
       media.removeEventListener("change", render);
       gsap.killTweensOf(labels);
     };
-  }, [league]);
+  }, [league, mine]);
   useLayoutEffect(() => {
     if (!expanded || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return;
@@ -364,15 +382,50 @@ function App({ data, now, available, spoilers }) {
     document.addEventListener("pointerdown", dismiss);
     return () => document.removeEventListener("pointerdown", dismiss);
   }, [expanded]);
-  const filtered = matches.filter(
-    (m) =>
-      (!available || !m.pending) &&
-      (!league || league === m.league) &&
-      fixtureMatches(m.title, query),
+  const scope = matches.filter((m) =>
+    mine
+      ? active
+        ? involves(m, active)
+        : clubs(m).some((t) => follows(prefs.saved, t))
+      : (!league || league === m.league) && fixtureMatches(m.title, query),
   );
+  const filtered = scope.filter((m) => !available || !m.pending);
+  function switchView(next) {
+    if (next === mine) return;
+    expand(false);
+    setTip(null);
+    view(next);
+    choose("");
+  }
   return (
     <>
+      <nav className="views" aria-label="Highlight views">
+        <button aria-pressed={!mine} onClick={() => switchView(false)}>
+          Latest
+        </button>
+        <button aria-pressed={mine} onClick={() => switchView(true)}>
+          My teams
+          {fresh.length > 0 && (
+            <span className="count" aria-label={fresh.length + " new"}>
+              {fresh.length}
+            </span>
+          )}
+        </button>
+      </nav>
+      {prefs.temporary && (
+        <p role="status">Team preferences are only saved for this visit.</p>
+      )}
+      {mine && (
+        <ClubBar
+          teams={teams}
+          prefs={prefs}
+          active={active}
+          choose={choose}
+          unread={new Set(fresh.flatMap(clubs))}
+        />
+      )}
       <div
+        hidden={mine}
         className="toolbar"
         ref={toolbar}
         onKeyDown={(e) => {
@@ -473,6 +526,7 @@ function App({ data, now, available, spoilers }) {
           </span>
         )}
         <TeamSearch
+          prefs={prefs}
           teams={teams}
           value={query}
           onChange={(value) => {
@@ -482,9 +536,21 @@ function App({ data, now, available, spoilers }) {
           }}
         />
       </div>
-      {filtered.length === 0 && (
-        <p role="status">No matches found. Try another team or league.</p>
+      {mine && !active && fresh.length > 0 && (
+        <div className="seen-row">
+          <button onClick={() => prefs.seen(fresh)}>Mark all as seen</button>
+        </div>
       )}
+      {filtered.length === 0 &&
+        (!mine || Object.keys(prefs.saved).length > 0) && (
+          <p role="status">
+            {scope.length
+              ? "Highlights are pending. Turn off Available only to show these matches."
+              : mine
+                ? "No matches for these teams yet."
+                : "No matches found. Try another team or league."}
+          </p>
+        )}
       <div className="grid">
         {filtered.map((m) => (
           <button
@@ -498,6 +564,9 @@ function App({ data, now, available, spoilers }) {
             }
           >
             <span className="cover">
+              {!m.pending && unread.has(keyOf(m)) && (
+                <span className="new-tag">NEW</span>
+              )}
               {m.pending || spoilers ? (
                 <MatchArt match={m} />
               ) : (
@@ -516,6 +585,17 @@ function App({ data, now, available, spoilers }) {
             <span className="details">
               <small>{m.league}</small>
               <strong title={m.title}>{m.title}</strong>
+              {m.addedAt && (
+                <span className="added">
+                  Added{" "}
+                  {new Date(m.addedAt).toLocaleString("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </span>
+              )}
               {m.date ? (
                 <time dateTime={m.date}>
                   {new Date(m.date + "T12:00").toLocaleDateString("en-GB", {
@@ -532,6 +612,8 @@ function App({ data, now, available, spoilers }) {
       {selected && (
         <Player
           match={selected}
+          unread={unread.has(keyOf(selected))}
+          onPlayed={() => prefs.seen([selected])}
           onClose={() => {
             select(null);
             if (location.hash.startsWith("#match/"))
@@ -553,16 +635,28 @@ function Page() {
     <main>
       <header>
         <Brand />
-        <div className="preferences" role="group" aria-label="Highlight preferences">
+        <div
+          className="preferences"
+          role="group"
+          aria-label="Highlight preferences"
+        >
           <label>
-            <input type="checkbox" checked={spoilers} onChange={toggleSpoilers} />
+            <input
+              type="checkbox"
+              checked={spoilers}
+              onChange={toggleSpoilers}
+            />
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <path d="M3 3l18 18M9 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.7A18 18 0 0 0 2 12s4 7 10 7c2 0 4-.6 5.5-1.6M10 10a3 3 0 0 0 4 4" />
             </svg>
             Hide spoilers
           </label>
           <label>
-            <input type="checkbox" checked={available} onChange={toggleAvailable} />
+            <input
+              type="checkbox"
+              checked={available}
+              onChange={toggleAvailable}
+            />
             <svg aria-hidden="true" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" />
               <path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" />
@@ -572,7 +666,14 @@ function Page() {
         </div>
       </header>
       <LiveFeed>
-        {(data, now) => <App data={data} now={now} available={available} spoilers={spoilers} />}
+        {(data, now) => (
+          <App
+            data={data}
+            now={now}
+            available={available}
+            spoilers={spoilers}
+          />
+        )}
       </LiveFeed>
     </main>
   );

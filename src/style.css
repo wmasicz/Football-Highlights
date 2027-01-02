@@ -138,6 +138,8 @@ b {
   line-height: 30px;
 }
 .team-search ul {
+  max-height: min(45dvh, 300px);
+  overflow-y: auto;
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
@@ -522,7 +524,11 @@ dialog {
   position: relative;
   overflow: clip;
   aspect-ratio: 16 / 9;
-  width: min(100%, var(--frame-limit, 100%), max(240px, (95dvh - 112px) * 16 / 9));
+  width: min(
+    100%,
+    var(--frame-limit, 100%),
+    max(240px, (95dvh - 112px) * 16 / 9)
+  );
   margin-inline: auto;
   background: #111;
 }
@@ -725,5 +731,206 @@ dialog {
   }
   to {
     opacity: 1;
+  }
+}
+
+.toolbar[hidden] {
+  display: none;
+}
+.views {
+  display: flex;
+  gap: 26px;
+  border-bottom: 1px solid #29343c;
+}
+.views button,
+.seen-row button {
+  background: none;
+  color: #a7bac5;
+  font-weight: 650;
+  border: 0;
+  border-radius: 0;
+  padding: 0 4px;
+  min-height: 44px;
+}
+.views button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  min-height: 50px;
+  border-bottom: 3px solid transparent;
+  padding-top: 3px;
+}
+.views button[aria-pressed="true"] {
+  background: transparent;
+  border-bottom: 3px solid var(--accent);
+  color: white;
+  padding-top: 3px;
+}
+.views button:enabled:hover,
+.seen-row button:hover {
+  outline: none;
+  color: var(--accent);
+}
+.count,
+.new-tag,
+.done {
+  background: var(--accent);
+  color: #10180c;
+  font-weight: 750;
+  border-radius: 22px;
+}
+.count,
+.new-tag {
+  font-size: 12px;
+  padding: 3px 7px;
+}
+.new-tag {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 1;
+}
+.seen-row {
+  text-align: right;
+  margin-bottom: -14px;
+}
+.added {
+  float: right;
+  font-size: 12px;
+  color: #acbdc7;
+  padding-top: 2px;
+}
+.team-search li {
+  padding: 0 4px 0 10px;
+  gap: 4px;
+}
+.team-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  flex: 1;
+}
+.team-option[aria-selected="true"] {
+  color: var(--accent);
+}
+.star,
+.star[aria-pressed="true"] {
+  margin: 0 0 0 auto;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #dbe5ed;
+  font-size: 24px;
+}
+.star[aria-pressed="true"] {
+  color: var(--accent);
+}
+.empty-teams {
+  text-align: center;
+  padding: 56px 10px;
+}
+.done {
+  padding: 10px 24px;
+  min-height: 44px;
+  margin-top: 12px;
+}
+.manager {
+  width: min(440px, 94%);
+  padding: 20px;
+  max-height: 90dvh;
+}
+.manager[open] {
+  display: flex;
+  flex-direction: column;
+}
+.manager form {
+  position: absolute;
+  right: 10px;
+  top: 6px;
+}
+.manager h2 {
+  margin-bottom: 20px;
+}
+.manager input {
+  width: 100%;
+  font-size: 16px;
+}
+.team-list {
+  margin: 10px 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.team-list > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px;
+  border-bottom: 1px solid #30404a;
+  font-weight: 600;
+}
+.team-list img,
+.club-strip img,
+.team-list .initials,
+.club-strip .initials {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+  font-size: 11px;
+}
+.club-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+.club-strip button,
+.manage {
+  border-radius: 50%;
+  height: 44px;
+  width: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0;
+}
+.club-strip button[aria-pressed="true"] {
+  border: 2px solid var(--accent);
+}
+.club-strip button[title][aria-pressed="true"] {
+  background: #293838;
+}
+.manage {
+  font-size: 23px;
+}
+.dot {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #10180c;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (max-width: 680px) {
+  .views {
+    gap: 8px;
+  }
+  .views button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  header {
+    border: 0;
+    padding-bottom: 6px;
   }
 }

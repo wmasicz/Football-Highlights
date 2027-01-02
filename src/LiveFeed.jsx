@@ -106,7 +106,7 @@ export function usePreference(key) {
   ];
 }
 
-function Crest({ team }) {
+export function Crest({ team }) {
   const [error, setError] = useState(false);
   const src = badges[canonical(team)] ?? badges[team];
   return src && !error ? (
