@@ -156,16 +156,13 @@ try {
           const target = {
             unMute: () => window.startup.push("sound"),
             playVideo: () => window.startup.push("play"),
-            getOptions: () => ["captions"],
             unloadModule: (name) => window.startup.push(name),
           };
           events.onReady({ target });
-          events.onApiChange({ target });
-          events.onApiChange({ target });
           queueMicrotask(() =>
             window.attempts.length < 3
               ? events.onError({ data: 150 })
-              : events.onStateChange({ data: 1 }),
+              : [1, 2, 1].forEach(data => events.onStateChange({ data, target })),
           );
         }
         destroy() {}
@@ -174,9 +171,10 @@ try {
   });
   await last.locator(".card").click();
   await last.waitForFunction(() => window.attempts.length === 3);
+  await last.waitForFunction(() => window.startup.includes("captions"));
   assert.deepEqual(
     await last.evaluate(() => window.startup),
-    Array(3).fill(["sound", "play", "captions"]).flat(),
+    ["sound", "play", "sound", "play", "sound", "play", "captions"],
   );
   assert.deepEqual(await last.evaluate(() => window.attempts), [
     "https://www.youtube.com/embed/abcdefghijk",

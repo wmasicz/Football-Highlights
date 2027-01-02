@@ -37,7 +37,7 @@ function Video({ match }) {
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true,
-      captionsInitialized = false,
+      captionTimer,
       player;
     const root = host.current;
     const frame = document.createElement("iframe");
@@ -71,19 +71,17 @@ function Video({ match }) {
                 target.playVideo();
               }
             },
-            onApiChange: ({ target }) => {
-              // Only change startup defaults. Respect subsequent manual CC changes.
-              if (!active || captionsInitialized) return;
-              if (target.getOptions?.()?.includes("captions")) {
-                captionsInitialized = true;
-                target.unloadModule?.("captions");
+            onStateChange: ({ data, target }) => {
+              if (!active || data !== 1) return;
+              // Apply once on first playback, never on resume or after seeking.
+              if (captionTimer === undefined) {
+                // YouTube can restore an automatic track just after playback starts.
+                captionTimer = setTimeout(() => {
+                  target?.setOption?.("captions", "track", {});
+                  target?.unloadModule?.("captions");
+                }, 750);
               }
-            },
-            onStateChange: ({ data }) => {
-              if (data === 1) {
-                captionsInitialized = true;
-                update("playing");
-              }
+              update("playing");
             },
             onAutoplayBlocked: () => update("manual"),
             onError: () => {
@@ -99,6 +97,7 @@ function Video({ match }) {
       .catch(() => update("slow"));
     return () => {
       active = false;
+      clearTimeout(captionTimer);
       clearTimeout(timer);
       player?.destroy();
       root.replaceChildren();
