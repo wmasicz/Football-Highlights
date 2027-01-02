@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node backend/dev.mjs",
-    "build": "vite build --base=./",
+    "build": "vite build --base=./ && node backend/export.mjs",
+    "data": "node backend/export.mjs",
     "postbuild": "node check-layout.mjs --ci-only",
     "preview": "vite preview",
     "test": "node --test",

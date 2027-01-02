@@ -35,6 +35,11 @@ if (!bundle) throw Error("Beta script missing");
 const js = await (await read(site + bundle)).text();
 if (!js.includes("Premier League")) throw Error("Unexpected beta bundle");
 console.log("Live beta", site + bundle);
+const { fetchFeed } = await import("../src/live.js");
+const feed = await fetchFeed(null, async (path) =>
+  (await read(site + "data/" + path)).json(),
+);
+console.log("Live catalogue", feed.version, feed.matches.length, "highlights");
 if (
   workflow.state !== "active" ||
   !success ||

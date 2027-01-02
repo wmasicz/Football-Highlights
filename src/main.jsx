@@ -2,25 +2,13 @@
 import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import catalogueRows from "./catalogue.json";
-import backlog from "./awaiting.json";
-import { forOrigin } from "./playback.js";
+import { LiveFeed, MatchArt, usePreference } from "./LiveFeed";
+import { visibleGames } from "./live";
 import "./style.css";
 
 import { leagues } from "./leagues.js";
 import TeamSearch from "./TeamSearch";
 import { fixtureMatches, canonical } from "./search";
-const matches = forOrigin(catalogueRows, location.origin);
-const awaiting = backlog.filter(
-  (m) => Date.parse(m.date) >= Date.now() - 48 * 3600000,
-);
-const teams = [
-  ...new Set(
-    [...matches, ...awaiting].flatMap((m) =>
-      m.title.split(" vs ").map(canonical),
-    ),
-  ),
-];
 let api;
 function loadPlayer() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
@@ -191,7 +179,19 @@ const logos = {
   "Serie A": serieA,
   "Ligue 1": ligue1,
 };
-function App() {
+function App({ data, now }) {
+  const matches = React.useMemo(
+    () => visibleGames(data, location.origin, now),
+    [data, now],
+  );
+  const teams = React.useMemo(
+    () => [
+      ...new Set(matches.flatMap((m) => m.title.split(" vs ").map(canonical))),
+    ],
+    [matches],
+  );
+  const [available, toggleAvailable] = usePreference("available-only");
+  const [spoilers, toggleSpoilers] = usePreference("hide-spoilers");
   const [savedLeague, setSavedLeague] = useState("");
   const [searchLeague, setSearchLeague] = useState("");
   const [expanded, expand] = useState(false);
@@ -199,7 +199,7 @@ function App() {
   const [selected, select] = useState(() =>
     matches.find(
       (m) =>
-        location.hash === "#match/" + m.id ||
+        (m.id && location.hash === "#match/" + m.id) ||
         m.alternatives?.some((id) => location.hash === "#match/" + id),
     ),
   );
@@ -331,14 +331,10 @@ function App() {
     return () => document.removeEventListener("pointerdown", dismiss);
   }, [expanded]);
   const filtered = matches.filter(
-    (m) => (!league || league === m.league) && fixtureMatches(m.title, query),
-  );
-  const pending = awaiting.filter(
     (m) =>
-      (league ? m.league === league : searching) &&
-      fixtureMatches(m.title, query) &&
-      Date.parse(m.date) >= Date.now() - 48 * 3600000 &&
-      !catalogueRows.some((row) => row.fixtureId === m.fixtureId),
+      (!available || !m.pending) &&
+      (!league || league === m.league) &&
+      fixtureMatches(m.title, query),
   );
   return (
     <main>
@@ -351,6 +347,24 @@ function App() {
         <h1>
           Match highlights<span>.</span>
         </h1>
+        <div className="preferences">
+          <label>
+            <input
+              type="checkbox"
+              checked={available}
+              onChange={toggleAvailable}
+            />
+            Available only
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={spoilers}
+              onChange={toggleSpoilers}
+            />
+            Hide spoilers
+          </label>
+        </div>
       </div>
       <div
         className="toolbar"
@@ -462,43 +476,36 @@ function App() {
           }}
         />
       </div>
-      {pending.length > 0 && (
-        <section className="pending-games" aria-label="Awaiting highlights">
-          <strong>Full time · Awaiting highlights</strong>
-          {pending.map((m) => (
-            <div key={m.fixtureId}>
-              {m.title}{" "}
-              <time dateTime={m.date}>
-                {new Date(m.date + "T12:00").toLocaleDateString("en-GB", {
-                  day: "numeric",
-                  month: "short",
-                })}
-              </time>
-            </div>
-          ))}
-        </section>
-      )}
-      {!pending.length && filtered.length === 0 && (
+      {filtered.length === 0 && (
         <p role="status">No matches found. Try another team or league.</p>
       )}
       <div className="grid">
         {filtered.map((m) => (
           <button
             type="button"
-            className="card"
-            key={m.id}
+            className={m.pending ? "card waiting" : "card"}
+            disabled={!!m.pending}
+            key={m.fixtureId ?? m.id}
             onClick={() => select(m)}
-            aria-label={"Play " + m.title}
+            aria-label={
+              (m.pending ? "Awaiting highlights: " : "Play ") + m.title
+            }
           >
             <span className="cover">
-              <img
-                loading="lazy"
-                src={
-                  m.image ?? "https://i.ytimg.com/vi/" + m.id + "/hqdefault.jpg"
-                }
-                alt=""
-              />
-              <b>▶</b>
+              {m.pending || spoilers ? (
+                <MatchArt match={m} />
+              ) : (
+                <img
+                  className="thumbnail"
+                  loading="lazy"
+                  src={
+                    m.image ??
+                    "https://i.ytimg.com/vi/" + m.id + "/hqdefault.jpg"
+                  }
+                  alt=""
+                />
+              )}
+              {!m.pending && <b>▶</b>}
             </span>
             <span className="details">
               <small>{m.league}</small>
@@ -529,4 +536,6 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+createRoot(document.getElementById("root")).render(
+  <LiveFeed>{(data, now) => <App data={data} now={now} />}</LiveFeed>,
+);

@@ -34,6 +34,13 @@ export function saveWaiting(games, catalogue) {
 }
 
 export function saveBacklog(pending, catalogue) {
+  const prior = new Map(
+    JSON.parse(readFileSync("src/awaiting.json", "utf8")).map((m) => [
+      m.fixtureId,
+      m.since,
+    ]),
+  );
+  const now = new Date();
   const available = new Set(catalogue.map((r) => r.fixtureId));
   const rows = pending
     .filter((g) => !available.has(g.id))
@@ -42,6 +49,11 @@ export function saveBacklog(pending, catalogue) {
       league: g.league,
       title: g.home + " vs " + g.away,
       date: g.date,
+      since:
+        prior.get(g.id) ??
+        (Date.parse(g.date) >= now - 48 * 3600000
+          ? now.toISOString()
+          : undefined),
       season: g.season,
       round: g.round,
       homeId: g.homeId ?? undefined,

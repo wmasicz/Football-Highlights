@@ -555,3 +555,36 @@ test("unresolved fixtures survive a fresh runner and rotate after the recent win
   }
   assert.equal(tried.size, 13);
 });
+import { fetchFeed, visibleGames } from "./src/live.js";
+test("stale or malformed feed never replaces a validated version", async () => {
+  const manifest = { version: "new", count: 2 };
+  await assert.rejects(
+    fetchFeed("old", async (path) =>
+      path === "version.json"
+        ? manifest
+        : { version: "other", matches: [], pending: [] },
+    ),
+  );
+  assert.equal(
+    await fetchFeed("new", async (path) => {
+      assert.equal(path, "version.json");
+      return manifest;
+    }),
+    null,
+  );
+});
+test("waiting cards expire after 48 hours and never duplicate a ready match", () => {
+  const now = Date.parse("2027-01-03T19:00Z");
+  const entry = {
+    fixtureId: "test",
+    title: "A vs B",
+    league: "La Liga",
+    date: "2027-01-02",
+    since: "2027-01-02T18:00Z",
+  };
+  const data = { matches: [], pending: [entry] };
+  assert.equal(visibleGames(data, "localhost", now)[0].age, 25);
+  assert.equal(visibleGames(data, "localhost", now + 23 * 3600000).length, 0);
+  data.matches = [{ ...entry, id: "abcdef12345" }];
+  assert.equal(visibleGames(data, "localhost", now).length, 1);
+});

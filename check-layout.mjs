@@ -16,13 +16,14 @@ try {
       const url = route.request().url();
       if (!url.startsWith(base)) return route.abort();
       return route.fulfill({
-        path: "dist/" + (url.slice(base.length) || "index.html"),
+        path: "dist/" + (url.slice(base.length).split("?")[0] || "index.html"),
       });
     });
   }
   await page.goto(base + (live ? "?layout=" + Date.now() : ""), {
     waitUntil: "domcontentloaded",
   });
+  await page.locator(".card").first().waitFor();
   for (const [width, height] of [
     [1512, 900],
     [390, 844],
@@ -43,7 +44,7 @@ try {
       const sizes = await page.locator(".card").evaluateAll((cards) =>
         cards.map((card) => {
           const cover = card.querySelector(".cover");
-          const img = cover.querySelector("img");
+          const img = cover.querySelector(".thumbnail, .match-art");
           const box = cover.getBoundingClientRect();
           return [
             box.width,
@@ -66,7 +67,7 @@ try {
         );
       if (live)
         await page
-          .locator(".cover img")
+          .locator(".cover .thumbnail")
           .first()
           .evaluate((img) => img.decode());
       console.log(width, league, sizes.length, sizes[0]);

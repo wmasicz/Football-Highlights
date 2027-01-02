@@ -1,0 +1,129 @@
+﻿import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  channel: process.platform === "linux" ? "chrome" : "msedge",
+});
+try {
+  const p = await browser.newPage({ viewport: { width: 1250, height: 840 } });
+  const base = "http://127.0.0.1:5173/beta/";
+  const date = new Date().toISOString().slice(0, 10);
+  const since = new Date().toISOString();
+  const waiting = {
+    league: "Serie A",
+    fixtureId: "001",
+    date,
+    title: "Fiorentina vs Lazio",
+    since,
+  };
+  const ready = {
+    league: "Serie A",
+    fixtureId: "002",
+    date,
+    title: "Cagliari vs Genoa",
+    id: "abcdefghijk",
+    embed: "about:blank",
+  };
+  const initial = {
+    version: "one",
+    pending: [waiting],
+    matches: [
+      ready,
+      ...Array.from({ length: 28 }, (_, i) => ({
+        ...ready,
+        id: "test" + i,
+        fixtureId: "a" + i,
+        title: "Roma vs " + i,
+      })),
+    ],
+  };
+  let data = initial,
+    fail = false,
+    downloads = 0;
+  await p.route("**/*", (route) => {
+    const url = route.request().url();
+    if (!url.startsWith(base)) return route.abort();
+    const file = url.slice(base.length).split("?")[0];
+    if (file === "data/version.json")
+      return route.fulfill({
+        json: { version: data.version, count: data.matches.length },
+      });
+    if (file === "data/matches.json") {
+      downloads++;
+      return fail
+        ? route.fulfill({ status: 503 })
+        : route.fulfill({ json: data });
+    }
+    return route.fulfill({ path: "dist/" + (file || "index.html") });
+  });
+  await p.goto(base);
+  await p.locator(".waiting").waitFor();
+  await p.getByLabel("Available only").check();
+  assert.equal(await p.locator(".waiting").count(), 0);
+  await p.getByLabel("Available only").uncheck();
+  await p.getByLabel("Hide spoilers").check();
+  assert.equal(await p.locator(".thumbnail").count(), 0);
+  await p.reload();
+  await p.locator(".waiting").waitFor();
+  assert(await p.getByLabel("Hide spoilers").isChecked());
+  await p.getByLabel("Hide spoilers").uncheck();
+  await p.locator('#competitions [aria-label="Serie A"]').click();
+  const same = await p.locator(".waiting").elementHandle();
+  await p.getByRole("button", { name: "Play Cagliari vs Genoa" }).click();
+  const frame = await p.locator("dialog iframe").elementHandle();
+  const refresh = () =>
+    p.evaluate(() => window.dispatchEvent(new Event("online")));
+  const before = downloads;
+  await refresh();
+  await p.waitForTimeout(250);
+  assert.equal(downloads, before);
+  data = {
+    version: "two",
+    pending: [],
+    matches: [{ ...waiting, id: "12345678901" }, ...initial.matches],
+  };
+  fail = true;
+  await refresh();
+  await p.locator(".offline-note").waitFor();
+  assert(await same.isDisabled());
+  fail = false;
+  await refresh();
+  await p.locator(".waiting").waitFor({ state: "detached" });
+  assert(await same.evaluate((el) => el.isConnected && !el.disabled));
+  assert(
+    await frame.evaluate(
+      (el) => el === document.querySelector("dialog iframe"),
+    ),
+  );
+  assert.equal(
+    await p
+      .locator('#competitions [aria-label="Serie A"]')
+      .getAttribute("aria-pressed"),
+    "true",
+  );
+  await p.getByLabel("Close player").click();
+  await p.evaluate(() => scrollTo(0, 1200));
+  await p.waitForTimeout(300);
+  const anchor = await p.locator(".card").nth(12).elementHandle();
+  const y = (await anchor.boundingBox()).y;
+  data = {
+    ...data,
+    version: "three",
+    matches: [
+      ...data.matches,
+      ...[1, 2, 3].map((i) => ({
+        ...ready,
+        fixtureId: "000" + i,
+        id: "new" + i,
+        title: "New vs " + i,
+      })),
+    ],
+  };
+  await refresh();
+  await p.locator(".card").filter({ hasText: "New vs 1" }).waitFor();
+  assert(Math.abs((await anchor.boundingBox()).y - y) < 2);
+  console.log(
+    "Passed live replacement, preference persistence, unchanged manifest, failed fetch, player, filter and scroll checks",
+  );
+} finally {
+  await browser.close();
+}
