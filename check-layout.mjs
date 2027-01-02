@@ -27,8 +27,15 @@ try {
   for (const [width, height] of [
     [1512, 900],
     [390, 844],
+    [320, 680],
   ]) {
     await page.setViewportSize({ width, height });
+    const [left, right] = await page.locator(".preferences label").evaluateAll(
+      labels => labels.map(label => label.getBoundingClientRect().toJSON()),
+    );
+    assert.equal(left.y, right.y);
+    assert.ok(left.height >= 44 && right.height >= 44 && right.right <= width);
+    if (width <= 600) assert.ok(Math.abs(left.width - right.width) < 1);
     for (const league of ["Ekstraklasa", "Ligue 1"]) {
       const toggle = page.locator(".competition-toggle");
       if (await toggle.isVisible()) await toggle.click();

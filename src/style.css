@@ -529,48 +529,64 @@ dialog {
     min-width: 0;
   }
 }
-.preferences,
-.preferences label {
+.preferences {
   display: flex;
-  align-items: center;
   gap: 8px;
 }
-.preferences {
-  gap: 16px;
-  flex-wrap: wrap;
-}
 .preferences label {
-  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid #32414b;
+  background: #18232c;
+  color: #e2ebef;
   font-size: 14px;
-  color: #d1dce3;
-  min-height: 40px;
+  font-weight: 600;
+}
+.preferences svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .preferences input {
-  appearance: none;
-  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   margin: 0;
-  width: 32px;
-  height: 18px;
-  border-radius: 20px;
-  padding: 2px;
-  background: #24353e;
+  opacity: 0;
+  cursor: pointer;
 }
-.preferences input::before {
-  content: "";
-  display: block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #cbd6db;
-  transition: transform 0.18s;
-}
-.preferences input:checked {
-  background: var(--accent);
+.preferences label:hover {
   border-color: var(--accent);
 }
-.preferences input:checked::before {
-  transform: translateX(14px);
-  background: #101b12;
+.preferences label:has(:checked) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111b12;
+}
+.preferences label:has(:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .preferences {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .preferences label {
+    padding-inline: 4px;
+    gap: 5px;
+  }
 }
 .card.waiting {
   cursor: default;
@@ -672,13 +688,7 @@ dialog {
   }
 }
 @media (max-width: 450px) {
-  .preferences {
-    gap: 12px;
-  }
-  .preferences label {
-    font-size: 13px;
-  }
   .heading {
-    gap: 4px;
+    gap: 12px;
   }
 }

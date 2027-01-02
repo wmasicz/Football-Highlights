@@ -49,7 +49,7 @@ function Video({ match }) {
       domain +
       "/embed/" +
       clip +
-      "?hl=en&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=" +
+      "?hl=en&playsinline=1&rel=0&cc_load_policy=0&enablejsapi=1&origin=" +
       encodeURIComponent(location.origin);
     root.replaceChildren(frame);
     const timer = setTimeout(() => {
@@ -368,22 +368,21 @@ function App({ data, now }) {
         <h1>
           Match highlights<span>.</span>
         </h1>
-        <div className="preferences">
+        <div className="preferences" role="group" aria-label="Highlight preferences">
           <label>
-            <input
-              type="checkbox"
-              checked={available}
-              onChange={toggleAvailable}
-            />
-            Available only
+            <input type="checkbox" checked={spoilers} onChange={toggleSpoilers} />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3l18 18M9 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.7A18 18 0 0 0 2 12s4 7 10 7c2 0 4-.6 5.5-1.6M10 10a3 3 0 0 0 4 4" />
+            </svg>
+            Hide spoilers
           </label>
           <label>
-            <input
-              type="checkbox"
-              checked={spoilers}
-              onChange={toggleSpoilers}
-            />
-            Hide spoilers
+            <input type="checkbox" checked={available} onChange={toggleAvailable} />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" />
+            </svg>
+            Available only
           </label>
         </div>
       </div>
