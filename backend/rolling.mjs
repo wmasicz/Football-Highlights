@@ -1,7 +1,8 @@
-﻿import { spawnSync } from "node:child_process";
+import { planRetries, resolveClips } from "./retry.mjs";
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { appendVerified } from "./append.mjs";
-import { saveWaiting } from "./waiting.mjs";
+import { saveBacklog } from "./waiting.mjs";
 
 // Run in a fresh checkout. Never use a developer's persistent SQLite database.
 if (existsSync(".local/football.sqlite"))
@@ -12,6 +13,7 @@ const { refreshUEFA, supplement } = await import("./uefa.mjs");
 const { verifyClips } = await import("./verify.mjs");
 const path = "src/catalogue.json";
 const previous = JSON.parse(readFileSync(path, "utf8"));
+const backlog = JSON.parse(readFileSync("src/awaiting.json", "utf8"));
 const warnings = [];
 function stage(name, ...args) {
   const result = spawnSync(
@@ -23,6 +25,7 @@ function stage(name, ...args) {
     warnings.push(name);
     console.warn("::warning::Incomplete stage " + name);
   }
+  return result.status;
 }
 const now = new Date();
 await refreshUEFA(now.getFullYear() + Number(now.getMonth() >= 6));
@@ -33,41 +36,48 @@ if (
   !all(
     "SELECT 1 FROM cache WHERE path LIKE 'eventsround%' AND length(data)>100",
   ).length
-)
-  throw Error("No usable round responses");
-const known = new Set(previous.map((x) => x.fixtureId));
+) {
+  if (!backlog.length) throw Error("No usable round responses");
+  console.warn(
+    "::warning::Using stored fixtures while round data is unavailable",
+  );
+  warnings.push("round data");
+}
+const { pending, active, slot } = planRetries(
+  supplement([...games]),
+  backlog,
+  previous,
+  now.getTime(),
+);
 stage("handles");
 stage("channels", "--feeds-only", "--recent");
-stage("broadcasts", "--recent");
-const missing = supplement([...games]).filter(
-  (g) => !known.has(g.id) && Date.parse(g.date) >= Date.now() - 14 * 86400000,
+const searchStatus = stage("broadcasts", "--recent");
+const { additions, checked } = await resolveClips(
+  active,
+  () => all("SELECT id,game FROM clips"),
+  verifyClips,
+  (remaining) => {
+    if (searchStatus === 2 || searchStatus === null) return;
+    writeFileSync(
+      ".local/secondary-search.json",
+      JSON.stringify({ games: remaining, slot }),
+    );
+    stage("broadcasts", "--secondary");
+  },
 );
-const byGame = new Map(missing.map((g) => [g.id, g]));
-const candidates = all("SELECT id,game FROM clips").filter((c) =>
-  byGame.has(c.game),
-);
-const queue = candidates.map(({ id, game }) => {
-  const g = byGame.get(game);
-  return [g.league, g.home + " vs " + g.away, id, g.date];
-});
-const verified = queue.length ? await verifyClips(queue, () => {}) : [];
-const additions = verified.map((row) => {
-  const g = byGame.get(candidates.find((c) => c.id === row.id).game);
-  return { ...row, fixtureId: g.id, season: g.season, round: g.round };
-});
 const next = appendVerified(previous, additions);
-saveWaiting(missing, next);
-if (queue.length && !verified.length) {
+saveBacklog(pending, next);
+if (checked && !additions.length) {
   console.warn("::warning::No candidate passed playback and metadata checks");
-  if (queue.length >= 3) warnings.push("playback");
+  if (checked >= 3) warnings.push("playback");
 }
 const published = new Set(next.map((row) => row.fixtureId));
-const waiting = missing.filter((g) => !published.has(g.id));
+const waiting = pending.filter((g) => !published.has(g.id));
 const summary = [
   now.toISOString(),
   games.length + " recent fixtures",
   waiting.length + " awaiting highlights",
-  queue.length + " candidates",
+  checked + " candidates",
   next.length - previous.length + " added",
   "Incomplete stages: " + (warnings.join(", ") || "none"),
 ].join(" | ");

@@ -3,18 +3,1314 @@
     "fixtureId": "2482302",
     "league": "Serie A",
     "title": "Fiorentina vs Lazio",
-    "date": "2027-01-02"
+    "date": "2027-01-02",
+    "season": "2026-2027",
+    "round": "17",
+    "homeId": "133674",
+    "awayId": "133668"
   },
   {
     "fixtureId": "2482303",
     "league": "Serie A",
     "title": "Torino vs Venezia",
-    "date": "2027-01-02"
+    "date": "2027-01-02",
+    "season": "2026-2027",
+    "round": "17",
+    "homeId": "133687",
+    "awayId": "134234"
   },
   {
     "fixtureId": "2506347",
     "league": "La Liga",
     "title": "Rayo Vallecano vs Atlético Madrid",
-    "date": "2027-01-02"
+    "date": "2027-01-02",
+    "season": "2026-2027",
+    "round": "18",
+    "homeId": "133728",
+    "awayId": "133729"
+  },
+  {
+    "fixtureId": "2594718",
+    "league": "Conference League",
+    "title": "Braga vs Egnatia",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134098",
+    "awayId": "140667"
+  },
+  {
+    "fixtureId": "2594741",
+    "league": "Conference League",
+    "title": "Atalanta vs Mjällby",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134782",
+    "awayId": "134164"
+  },
+  {
+    "fixtureId": "2594758",
+    "league": "Conference League",
+    "title": "Gent vs Brann",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133781",
+    "awayId": "134571"
+  },
+  {
+    "fixtureId": "2594761",
+    "league": "Conference League",
+    "title": "Universitatea Craiova vs FC Copenhagen",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "138188",
+    "awayId": "133898"
+  },
+  {
+    "fixtureId": "2594775",
+    "league": "Conference League",
+    "title": "CSKA Sofia vs Thun",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134088",
+    "awayId": "134394"
+  },
+  {
+    "fixtureId": "2594784",
+    "league": "Conference League",
+    "title": "Jablonec vs Iberia 1999",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134395",
+    "awayId": "138046"
+  },
+  {
+    "fixtureId": "2594795",
+    "league": "Conference League",
+    "title": "Inter Club d'Escaldes vs AGF Aarhus",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "137792",
+    "awayId": "133899"
+  },
+  {
+    "fixtureId": "2594799",
+    "league": "Conference League",
+    "title": "Borac Banja Luka vs Riga FC",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "137938",
+    "awayId": "137984"
+  },
+  {
+    "fixtureId": "2594800",
+    "league": "Conference League",
+    "title": "Pafos vs Heart of Midlothian",
+    "date": "2026-12-17",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "137928",
+    "awayId": "133643"
+  },
+  {
+    "fixtureId": "2494144",
+    "league": "Premier League",
+    "title": "Brighton and Hove Albion vs Everton",
+    "date": "2026-12-13",
+    "season": "2026-2027",
+    "round": "15",
+    "homeId": "133619",
+    "awayId": "133615"
+  },
+  {
+    "fixtureId": "2594704",
+    "league": "Conference League",
+    "title": "Brighton and Hove Albion vs Monaco",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133619",
+    "awayId": "133823"
+  },
+  {
+    "fixtureId": "2594711",
+    "league": "Conference League",
+    "title": "Freiburg vs Panathinaikos",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133653",
+    "awayId": "133746"
+  },
+  {
+    "fixtureId": "2594721",
+    "league": "Conference League",
+    "title": "Heart of Midlothian vs Borac Banja Luka",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133643",
+    "awayId": "137938"
+  },
+  {
+    "fixtureId": "2594722",
+    "league": "Conference League",
+    "title": "Brann vs Braga",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134571",
+    "awayId": "134098"
+  },
+  {
+    "fixtureId": "2594765",
+    "league": "Conference League",
+    "title": "Kairat Almaty vs Universitatea Craiova",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134602",
+    "awayId": "138188"
+  },
+  {
+    "fixtureId": "2594767",
+    "league": "Conference League",
+    "title": "Lincoln Red Imps vs FC Midtjylland",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "140040",
+    "awayId": "133891"
+  },
+  {
+    "fixtureId": "2594778",
+    "league": "Conference League",
+    "title": "Trabzonspor vs Jablonec",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133796",
+    "awayId": "134395"
+  },
+  {
+    "fixtureId": "2594781",
+    "league": "Conference League",
+    "title": "Thun vs Gent",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134394",
+    "awayId": "133781"
+  },
+  {
+    "fixtureId": "2594786",
+    "league": "Conference League",
+    "title": "KuPS vs CSKA Sofia",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134018",
+    "awayId": "134088"
+  },
+  {
+    "fixtureId": "2594790",
+    "league": "Conference League",
+    "title": "Mjällby vs Pafos",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134164",
+    "awayId": "137928"
+  },
+  {
+    "fixtureId": "2594804",
+    "league": "Conference League",
+    "title": "Iberia 1999 vs Crvena Zvezda",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "138046",
+    "awayId": "133987"
+  },
+  {
+    "fixtureId": "2594809",
+    "league": "Conference League",
+    "title": "Riga FC vs Atalanta",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "137984",
+    "awayId": "134782"
+  },
+  {
+    "fixtureId": "2594829",
+    "league": "Europa League",
+    "title": "Rennes vs Dinamo Zagreb",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133719",
+    "awayId": "133961"
+  },
+  {
+    "fixtureId": "2594847",
+    "league": "Europa League",
+    "title": "Benfica vs OFI",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134108",
+    "awayId": "133743"
+  },
+  {
+    "fixtureId": "2594883",
+    "league": "Europa League",
+    "title": "Real Sociedad vs Torreense",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133724",
+    "awayId": "143720"
+  },
+  {
+    "fixtureId": "2594920",
+    "league": "Europa League",
+    "title": "Levski Sofia vs Lillestrøm",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134085",
+    "awayId": "134569"
+  },
+  {
+    "fixtureId": "2594941",
+    "league": "Europa League",
+    "title": "Omonia Nicosia vs Celtic",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133986",
+    "awayId": "133647"
+  },
+  {
+    "fixtureId": "2594945",
+    "league": "Europa League",
+    "title": "Ararat-Armenia vs NEC Nijmegen",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "137892",
+    "awayId": "133760"
+  },
+  {
+    "fixtureId": "2594949",
+    "league": "Europa League",
+    "title": "Celje vs Olympiacos",
+    "date": "2026-12-10",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "134318",
+    "awayId": "133754"
+  },
+  {
+    "fixtureId": "2594565",
+    "league": "Champions League",
+    "title": "Lens vs Bodø/Glimt",
+    "date": "2026-12-09",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133822",
+    "awayId": "135497"
+  },
+  {
+    "fixtureId": "2594571",
+    "league": "Champions League",
+    "title": "Borussia Dortmund vs Inter Milan",
+    "date": "2026-12-09",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133650",
+    "awayId": "133681"
+  },
+  {
+    "fixtureId": "2594575",
+    "league": "Champions League",
+    "title": "Stuttgart vs Lille",
+    "date": "2026-12-09",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133660",
+    "awayId": "133711"
+  },
+  {
+    "fixtureId": "2594673",
+    "league": "Champions League",
+    "title": "LASK vs Fenerbahçe",
+    "date": "2026-12-09",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "137261",
+    "awayId": "133807"
+  },
+  {
+    "fixtureId": "2594649",
+    "league": "Champions League",
+    "title": "AEK Athens vs Galatasaray",
+    "date": "2026-12-08",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133753",
+    "awayId": "133804"
+  },
+  {
+    "fixtureId": "2494133",
+    "league": "Premier League",
+    "title": "Everton vs Fulham",
+    "date": "2026-12-06",
+    "season": "2026-2027",
+    "round": "14",
+    "homeId": "133615",
+    "awayId": "133600"
+  },
+  {
+    "fixtureId": "2594705",
+    "league": "Conference League",
+    "title": "Brighton and Hove Albion vs Universitatea Craiova",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133619",
+    "awayId": "138188"
+  },
+  {
+    "fixtureId": "2594717",
+    "league": "Conference League",
+    "title": "Braga vs KuPS",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134098",
+    "awayId": "134018"
+  },
+  {
+    "fixtureId": "2594719",
+    "league": "Conference League",
+    "title": "Heart of Midlothian vs Monaco",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133643",
+    "awayId": "133823"
+  },
+  {
+    "fixtureId": "2594723",
+    "league": "Conference League",
+    "title": "Brann vs AGF Aarhus",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134571",
+    "awayId": "133899"
+  },
+  {
+    "fixtureId": "2594766",
+    "league": "Conference League",
+    "title": "Kairat Almaty vs Mjällby",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134602",
+    "awayId": "134164"
+  },
+  {
+    "fixtureId": "2594774",
+    "league": "Conference League",
+    "title": "CSKA Sofia vs Trabzonspor",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134088",
+    "awayId": "133796"
+  },
+  {
+    "fixtureId": "2594792",
+    "league": "Conference League",
+    "title": "Egnatia vs Lincoln Red Imps",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "140667",
+    "awayId": "140040"
+  },
+  {
+    "fixtureId": "2594797",
+    "league": "Conference League",
+    "title": "Borac Banja Luka vs Atalanta",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "137938",
+    "awayId": "134782"
+  },
+  {
+    "fixtureId": "2594801",
+    "league": "Conference League",
+    "title": "Pafos vs FC Midtjylland",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "137928",
+    "awayId": "133891"
+  },
+  {
+    "fixtureId": "2594803",
+    "league": "Conference League",
+    "title": "Iberia 1999 vs Getafe",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "138046",
+    "awayId": "133731"
+  },
+  {
+    "fixtureId": "2594822",
+    "league": "Europa League",
+    "title": "Lyon vs Lillestrøm",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133713",
+    "awayId": "134569"
+  },
+  {
+    "fixtureId": "2594864",
+    "league": "Europa League",
+    "title": "NEC Nijmegen vs Rennes",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133760",
+    "awayId": "133719"
+  },
+  {
+    "fixtureId": "2594886",
+    "league": "Europa League",
+    "title": "Beşiktaş vs Hapoel Be'er Sheva",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133794",
+    "awayId": "134799"
+  },
+  {
+    "fixtureId": "2594926",
+    "league": "Europa League",
+    "title": "Ferencváros vs Celje",
+    "date": "2026-11-26",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134620",
+    "awayId": "134318"
+  },
+  {
+    "fixtureId": "2594612",
+    "league": "Champions League",
+    "title": "Inter Milan vs Stuttgart",
+    "date": "2026-11-25",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133681",
+    "awayId": "133660"
+  },
+  {
+    "fixtureId": "2594544",
+    "league": "Champions League",
+    "title": "Arsenal vs Borussia Dortmund",
+    "date": "2026-11-24",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "133604",
+    "awayId": "133650"
+  },
+  {
+    "fixtureId": "2594602",
+    "league": "Champions League",
+    "title": "Bodø/Glimt vs LASK",
+    "date": "2026-11-24",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "135497",
+    "awayId": "137261"
+  },
+  {
+    "fixtureId": "2594670",
+    "league": "Champions League",
+    "title": "Como vs AEK Athens",
+    "date": "2026-11-24",
+    "season": "2026-2027",
+    "round": "5",
+    "homeId": "134243",
+    "awayId": "133753"
+  },
+  {
+    "fixtureId": "2594836",
+    "league": "Europa League",
+    "title": "Bayer Leverkusen vs Marseille",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133666",
+    "awayId": "133707"
+  },
+  {
+    "fixtureId": "2594850",
+    "league": "Europa League",
+    "title": "Celtic vs Beşiktaş",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133647",
+    "awayId": "133794"
+  },
+  {
+    "fixtureId": "2594867",
+    "league": "Europa League",
+    "title": "NEC Nijmegen vs Omonia Nicosia",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133760",
+    "awayId": "133986"
+  },
+  {
+    "fixtureId": "2594881",
+    "league": "Europa League",
+    "title": "Real Sociedad vs Lyon",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133724",
+    "awayId": "133713"
+  },
+  {
+    "fixtureId": "2594899",
+    "league": "Europa League",
+    "title": "Hapoel Be'er Sheva vs OFI",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134799",
+    "awayId": "133743"
+  },
+  {
+    "fixtureId": "2594955",
+    "league": "Europa League",
+    "title": "Torreense vs Ararat-Armenia",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "143720",
+    "awayId": "137892"
+  },
+  {
+    "fixtureId": "uefa-2050345",
+    "league": "Conference League",
+    "title": "Atalanta vs Kairat Almaty",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050346",
+    "league": "Conference League",
+    "title": "Monaco vs FC Nordsjælland",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050347",
+    "league": "Conference League",
+    "title": "FC Copenhagen vs Iberia 1999",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050349",
+    "league": "Conference League",
+    "title": "Crvena Zvezda vs Inter Club d'Escaldes",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050350",
+    "league": "Conference League",
+    "title": "Panathinaikos vs CSKA Sofia",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050352",
+    "league": "Conference League",
+    "title": "Getafe vs Brighton and Hove Albion",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050353",
+    "league": "Conference League",
+    "title": "KuPS vs Gent",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050357",
+    "league": "Conference League",
+    "title": "Trabzonspor vs Freiburg",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050358",
+    "league": "Conference League",
+    "title": "Universitatea Craiova vs Egnatia",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050359",
+    "league": "Conference League",
+    "title": "Riga FC vs Jablonec",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050360",
+    "league": "Conference League",
+    "title": "AGF Aarhus vs Braga",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050361",
+    "league": "Conference League",
+    "title": "Thun vs Heart of Midlothian",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "uefa-2050362",
+    "league": "Conference League",
+    "title": "Mjällby vs Borac Banja Luka",
+    "date": "2026-11-05",
+    "season": "2026-2027",
+    "round": "3"
+  },
+  {
+    "fixtureId": "2594666",
+    "league": "Champions League",
+    "title": "Viking vs Sabah Baku",
+    "date": "2026-11-04",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "134570",
+    "awayId": "138341"
+  },
+  {
+    "fixtureId": "2594828",
+    "league": "Europa League",
+    "title": "Rennes vs Olympiacos",
+    "date": "2026-11-04",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133719",
+    "awayId": "133754"
+  },
+  {
+    "fixtureId": "2594599",
+    "league": "Champions League",
+    "title": "Bodø/Glimt vs Lille",
+    "date": "2026-11-03",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "135497",
+    "awayId": "133711"
+  },
+  {
+    "fixtureId": "2594674",
+    "league": "Champions League",
+    "title": "LASK vs Slovan Bratislava",
+    "date": "2026-11-03",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "137261",
+    "awayId": "134090"
+  },
+  {
+    "fixtureId": "2494079",
+    "league": "Premier League",
+    "title": "Coventry City vs Fulham",
+    "date": "2026-10-24",
+    "season": "2026-2027",
+    "round": "8",
+    "homeId": "133625",
+    "awayId": "133600"
+  },
+  {
+    "fixtureId": "2594909",
+    "league": "Europa League",
+    "title": "Dinamo Zagreb vs NEC Nijmegen",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "133961",
+    "awayId": "133760"
+  },
+  {
+    "fixtureId": "2594927",
+    "league": "Europa League",
+    "title": "Ferencváros vs Torreense",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "134620",
+    "awayId": "143720"
+  },
+  {
+    "fixtureId": "2594940",
+    "league": "Europa League",
+    "title": "Omonia Nicosia vs Benfica",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "133986",
+    "awayId": "134108"
+  },
+  {
+    "fixtureId": "2594944",
+    "league": "Europa League",
+    "title": "Ararat-Armenia vs AZ Alkmaar",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "137892",
+    "awayId": "133767"
+  },
+  {
+    "fixtureId": "uefa-2050327",
+    "league": "Conference League",
+    "title": "Braga vs Gent",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050332",
+    "league": "Conference League",
+    "title": "Pafos vs Riga FC",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050334",
+    "league": "Conference League",
+    "title": "Lincoln Red Imps vs Twente",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050335",
+    "league": "Conference League",
+    "title": "Borac Banja Luka vs KuPS",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050336",
+    "league": "Conference League",
+    "title": "Kairat Almaty vs Panathinaikos",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050337",
+    "league": "Conference League",
+    "title": "Trabzonspor vs Heart of Midlothian",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050338",
+    "league": "Conference League",
+    "title": "Jablonec vs Brighton and Hove Albion",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050340",
+    "league": "Conference League",
+    "title": "AGF Aarhus vs Egnatia",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050341",
+    "league": "Conference League",
+    "title": "Inter Club d'Escaldes vs Universitatea Craiova",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "uefa-2050344",
+    "league": "Conference League",
+    "title": "Iberia 1999 vs Mjällby",
+    "date": "2026-10-22",
+    "season": "2026-2027",
+    "round": "2"
+  },
+  {
+    "fixtureId": "2594604",
+    "league": "Champions League",
+    "title": "Napoli vs Bodø/Glimt",
+    "date": "2026-10-20",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "133670",
+    "awayId": "135497"
+  },
+  {
+    "fixtureId": "2594675",
+    "league": "Champions League",
+    "title": "Sabah Baku vs Borussia Dortmund",
+    "date": "2026-10-20",
+    "season": "2026-2027",
+    "round": "3",
+    "homeId": "138341",
+    "awayId": "133650"
+  },
+  {
+    "fixtureId": "2594820",
+    "league": "Europa League",
+    "title": "Lyon vs Crystal Palace",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "133713",
+    "awayId": "133632"
+  },
+  {
+    "fixtureId": "2594825",
+    "league": "Europa League",
+    "title": "Marseille vs Olympiacos",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "133707",
+    "awayId": "133754"
+  },
+  {
+    "fixtureId": "2594830",
+    "league": "Europa League",
+    "title": "Rennes vs OFI",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "133719",
+    "awayId": "133743"
+  },
+  {
+    "fixtureId": "2594833",
+    "league": "Europa League",
+    "title": "Hoffenheim vs Beşiktaş",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "133657",
+    "awayId": "133794"
+  },
+  {
+    "fixtureId": "2594845",
+    "league": "Europa League",
+    "title": "Benfica vs Celtic",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "134108",
+    "awayId": "133647"
+  },
+  {
+    "fixtureId": "2594866",
+    "league": "Europa League",
+    "title": "NEC Nijmegen vs Levski Sofia",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "133760",
+    "awayId": "134085"
+  },
+  {
+    "fixtureId": "2594925",
+    "league": "Europa League",
+    "title": "Ferencváros vs Viktoria Plzeň",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "134620",
+    "awayId": "134015"
+  },
+  {
+    "fixtureId": "2594951",
+    "league": "Europa League",
+    "title": "Celje vs Omonia Nicosia",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "134318",
+    "awayId": "133986"
+  },
+  {
+    "fixtureId": "uefa-2050309",
+    "league": "Conference League",
+    "title": "Atalanta vs Pafos",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050310",
+    "league": "Conference League",
+    "title": "Freiburg vs Jablonec",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050311",
+    "league": "Conference League",
+    "title": "FC Copenhagen vs Braga",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050312",
+    "league": "Conference League",
+    "title": "Gent vs AGF Aarhus",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050313",
+    "league": "Conference League",
+    "title": "Panathinaikos vs Borac Banja Luka",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050316",
+    "league": "Conference League",
+    "title": "KuPS vs Trabzonspor",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050318",
+    "league": "Conference League",
+    "title": "Sint-Truiden vs Iberia 1999",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050319",
+    "league": "Conference League",
+    "title": "Brann vs Lincoln Red Imps",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050320",
+    "league": "Conference League",
+    "title": "Heart of Midlothian vs FC Nordsjælland",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050321",
+    "league": "Conference League",
+    "title": "Universitatea Craiova vs Getafe",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050322",
+    "league": "Conference League",
+    "title": "Riga FC vs Kairat Almaty",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050325",
+    "league": "Conference League",
+    "title": "Mjällby vs Inter Club d'Escaldes",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "uefa-2050326",
+    "league": "Conference League",
+    "title": "Egnatia vs FC Midtjylland",
+    "date": "2026-10-15",
+    "season": "2026-2027",
+    "round": "1"
+  },
+  {
+    "fixtureId": "2594600",
+    "league": "Champions League",
+    "title": "Bodø/Glimt vs Borussia Dortmund",
+    "date": "2026-10-14",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "135497",
+    "awayId": "133650"
+  },
+  {
+    "fixtureId": "2594637",
+    "league": "Champions League",
+    "title": "Shakhtar Donetsk vs AEK Athens",
+    "date": "2026-10-14",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "134126",
+    "awayId": "133753"
+  },
+  {
+    "fixtureId": "2594659",
+    "league": "Champions League",
+    "title": "Slovan Bratislava vs Stuttgart",
+    "date": "2026-10-14",
+    "season": "2026-2027",
+    "round": "2",
+    "homeId": "134090",
+    "awayId": "133660"
+  },
+  {
+    "fixtureId": "2494059",
+    "league": "Premier League",
+    "title": "Coventry City vs Newcastle United",
+    "date": "2026-10-12",
+    "season": "2026-2027",
+    "round": "6",
+    "homeId": "133625",
+    "awayId": "134777"
+  },
+  {
+    "fixtureId": "2594851",
+    "league": "Europa League",
+    "title": "Celtic vs Ferencváros",
+    "date": "2026-09-17",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133647",
+    "awayId": "134620"
+  },
+  {
+    "fixtureId": "2594855",
+    "league": "Europa League",
+    "title": "Lillestrøm vs Torreense",
+    "date": "2026-09-17",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "134569",
+    "awayId": "143720"
+  },
+  {
+    "fixtureId": "2594885",
+    "league": "Europa League",
+    "title": "Beşiktaş vs Marseille",
+    "date": "2026-09-17",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133794",
+    "awayId": "133707"
+  },
+  {
+    "fixtureId": "2594932",
+    "league": "Europa League",
+    "title": "OFI vs Hoffenheim",
+    "date": "2026-09-17",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133743",
+    "awayId": "133657"
+  },
+  {
+    "fixtureId": "2594892",
+    "league": "Europa League",
+    "title": "Anderlecht vs Lyon",
+    "date": "2026-09-16",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133776",
+    "awayId": "133713"
+  },
+  {
+    "fixtureId": "2594898",
+    "league": "Europa League",
+    "title": "Hapoel Be'er Sheva vs Dinamo Zagreb",
+    "date": "2026-09-16",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "134799",
+    "awayId": "133961"
+  },
+  {
+    "fixtureId": "2494039",
+    "league": "Premier League",
+    "title": "Coventry City vs Brighton and Hove Albion",
+    "date": "2026-09-13",
+    "season": "2026-2027",
+    "round": "4",
+    "homeId": "133625",
+    "awayId": "133619"
+  },
+  {
+    "fixtureId": "2594578",
+    "league": "Champions League",
+    "title": "Stuttgart vs Viking",
+    "date": "2026-09-09",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133660",
+    "awayId": "134570"
+  },
+  {
+    "fixtureId": "2594650",
+    "league": "Champions League",
+    "title": "AEK Athens vs LASK",
+    "date": "2026-09-08",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133753",
+    "awayId": "137261"
+  },
+  {
+    "fixtureId": "uefa-2049242",
+    "league": "Europa League",
+    "title": "Thun vs Lech Poznań",
+    "date": "2026-08-27",
+    "season": "2026-2027",
+    "round": "Play-Offs"
+  },
+  {
+    "fixtureId": "2494007",
+    "league": "Premier League",
+    "title": "Brighton and Hove Albion vs Aston Villa",
+    "date": "2026-08-23",
+    "season": "2026-2027",
+    "round": "1",
+    "homeId": "133619",
+    "awayId": "133601"
+  },
+  {
+    "fixtureId": "2553174",
+    "league": "Europa League",
+    "title": "KÍ Klaksvík vs Lech Poznań",
+    "date": "2026-08-14",
+    "season": "2026-2027",
+    "round": "Third qualifying round",
+    "homeId": "138051",
+    "awayId": "134010"
+  },
+  {
+    "fixtureId": "2554908",
+    "league": "Conference League",
+    "title": "GKS Katowice vs Hapoel Tel-Aviv",
+    "date": "2026-08-12",
+    "season": "2026-2027",
+    "round": "Third qualifying round",
+    "homeId": "142467",
+    "awayId": "134124"
+  },
+  {
+    "fixtureId": "2553167",
+    "league": "Europa League",
+    "title": "Lech Poznań vs KÍ Klaksvík",
+    "date": "2026-08-06",
+    "season": "2026-2027",
+    "round": "Third qualifying round",
+    "homeId": "134010",
+    "awayId": "138051"
+  },
+  {
+    "fixtureId": "2554881",
+    "league": "Conference League",
+    "title": "Hapoel Tel-Aviv vs GKS Katowice",
+    "date": "2026-08-06",
+    "season": "2026-2027",
+    "round": "Third qualifying round",
+    "homeId": "134124",
+    "awayId": "142467"
+  },
+  {
+    "fixtureId": "uefa-2048774",
+    "league": "Conference League",
+    "title": "Valletta vs Raków Częstochowa",
+    "date": "2026-07-30",
+    "season": "2026-2027",
+    "round": "Second qualifying round"
+  },
+  {
+    "fixtureId": "2539624",
+    "league": "Conference League",
+    "title": "Žilina vs GKS Katowice",
+    "date": "2026-07-23",
+    "season": "2026-2027",
+    "round": "Second qualifying round",
+    "homeId": "133975",
+    "awayId": "142467"
+  },
+  {
+    "fixtureId": "2492395",
+    "league": "Champions League",
+    "title": "AGF Aarhus vs Lech Poznań",
+    "date": "2026-07-21",
+    "season": "2026-2027",
+    "round": "Second qualifying round",
+    "homeId": "133899",
+    "awayId": "134010"
   }
 ]

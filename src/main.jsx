@@ -3,7 +3,7 @@ import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import catalogueRows from "./catalogue.json";
-import awaiting from "./awaiting.json";
+import backlog from "./awaiting.json";
 import { forOrigin } from "./playback.js";
 import "./style.css";
 
@@ -11,6 +11,9 @@ import { leagues } from "./leagues.js";
 import TeamSearch from "./TeamSearch";
 import { fixtureMatches, canonical } from "./search";
 const matches = forOrigin(catalogueRows, location.origin);
+const awaiting = backlog.filter(
+  (m) => Date.parse(m.date) >= Date.now() - 48 * 3600000,
+);
 const teams = [
   ...new Set(
     [...matches, ...awaiting].flatMap((m) =>

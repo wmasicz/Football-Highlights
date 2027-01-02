@@ -1,4 +1,5 @@
-﻿import { readFileSync } from "node:fs";
+import { alternateQuery } from "./retry.mjs";
+import { readFileSync } from "node:fs";
 import { all, run, addClip } from "./store.mjs";
 import { supplement } from "./uefa.mjs";
 import { normalize } from "../src/search.js";
@@ -36,15 +37,20 @@ const broadcasters = {
 };
 import { matches, matchesFixture } from "./team-names.mjs";
 const recent = process.argv.includes("--recent");
-const games = supplement(
-  all(
-    "SELECT * FROM games WHERE league!='Primeira Liga' AND finished=1 AND season=? ORDER BY date DESC",
-    process.argv.slice(2).find((arg) => /^\d{4}-\d{4}$/.test(arg)) ??
-      all(
-        "SELECT max(season) season FROM games WHERE league!='Primeira Liga' AND finished=1",
-      )[0].season,
-  ),
-);
+const secondary = process.argv.includes("--secondary")
+  ? JSON.parse(readFileSync(".local/secondary-search.json", "utf8"))
+  : null;
+const games =
+  secondary?.games ??
+  supplement(
+    all(
+      "SELECT * FROM games WHERE league!='Primeira Liga' AND finished=1 AND season=? ORDER BY date DESC",
+      process.argv.slice(2).find((arg) => /^\d{4}-\d{4}$/.test(arg)) ??
+        all(
+          "SELECT max(season) season FROM games WHERE league!='Primeira Liga' AND finished=1",
+        )[0].season,
+    ),
+  );
 const covered = new Set(
   all("SELECT game FROM clips WHERE state='ok'").map((c) => c.game),
 );
@@ -72,13 +78,33 @@ async function get(path) {
   if (!r.ok) throw Error(String(r.status));
   return r.text();
 }
-async function search(q, league) {
-  const t = await get("results?search_query=" + encodeURIComponent(q));
+let browser, page;
+async function results(q) {
+  const path = "results?search_query=" + encodeURIComponent(q);
+  if (secondary) {
+    // Use the rendered results for the second pass, including dynamically loaded results.
+    if (!browser) {
+      const { chromium } = await import("playwright-core");
+      browser = await chromium.launch({
+        channel: process.platform === "linux" ? "chrome" : "msedge",
+      });
+      page = await browser.newPage();
+    }
+    await wait(1000);
+    const response = await page.goto("https://www.youtube.com/" + path, {
+      waitUntil: "domcontentloaded",
+      timeout: 20000,
+    });
+    if (!response?.ok()) throw Error(String(response?.status()));
+    return page.evaluate(() => window.ytInitialData);
+  }
+  const t = await get(path);
   if (!t.includes("var ytInitialData = "))
     throw Error("No search results page");
-  const data = JSON.parse(
-    t.split("var ytInitialData = ")[1].split(";</script>")[0],
-  );
+  return JSON.parse(t.split("var ytInitialData = ")[1].split(";</script>")[0]);
+}
+async function search(q, league) {
+  const data = await results(q);
   const rows =
     data.contents.twoColumnSearchResultsRenderer.primaryContents.sectionListRenderer.contents.flatMap(
       (s) => s.itemSectionRenderer?.contents ?? [],
@@ -118,7 +144,7 @@ async function search(q, league) {
     if (valid.length !== 1 || page.includes('"playableInEmbed":false'))
       continue;
     const g = valid[0];
-    if (g.id.startsWith("uefa-"))
+    if (secondary || g.id.startsWith("uefa-"))
       run(
         "INSERT OR IGNORE INTO games VALUES(?,?,?,?,?,?,?,?,?,1)",
         g.id,
@@ -152,6 +178,13 @@ const lists = Object.entries(broadcasters).map(([league, [query]]) => {
   const missing = games.filter(
     (g) => g.league === league && !covered.has(g.id),
   );
+  if (secondary)
+    return missing.flatMap((g) =>
+      [secondary.slot, secondary.slot + 1].map((slot) => [
+        alternateQuery(g, slot),
+        league,
+      ]),
+    );
   if (process.argv.includes("--international")) {
     if (
       ![
@@ -225,10 +258,7 @@ const lists = Object.entries(broadcasters).map(([league, [query]]) => {
       .filter(
         (g) =>
           process.env.ROLLING_SYNC === "1" ||
-          !all(
-            "SELECT id FROM clips WHERE game=? AND state IN ('pending','ok')",
-            g.id,
-          ).length,
+          !all("SELECT id FROM clips WHERE game=? AND state='ok'", g.id).length,
       )
       .flatMap((g) => {
         const terms = recent ? [...new Set(["highlights", term])] : [term];
@@ -276,24 +306,31 @@ run(
   "CREATE TABLE IF NOT EXISTS searches(query TEXT PRIMARY KEY,stamp INTEGER)",
 );
 let errors = 0;
-while (lists.some((l) => l.length))
-  for (const list of lists) {
-    if (!list.length) continue;
-    const [q, l] = list.shift();
-    try {
-      if (
-        all(
-          "SELECT 1 FROM searches WHERE query=? AND stamp>?",
-          q,
-          Date.now() - 86400000,
-        ).length
-      )
-        continue;
-      await search(q, l);
-      run("INSERT OR REPLACE INTO searches VALUES(?,?)", q, Date.now());
-      errors = 0;
-    } catch (e) {
-      console.warn(q, e.message);
-      if (e.message === "429" || ++errors >= 4) process.exit(2);
+try {
+  outer: while (lists.some((l) => l.length))
+    for (const list of lists) {
+      if (!list.length) continue;
+      const [q, l] = list.shift();
+      try {
+        if (
+          all(
+            "SELECT 1 FROM searches WHERE query=? AND stamp>?",
+            q,
+            Date.now() - (recent ? 4 * 3600000 : 86400000),
+          ).length
+        )
+          continue;
+        await search(q, l);
+        run("INSERT OR REPLACE INTO searches VALUES(?,?)", q, Date.now());
+        errors = 0;
+      } catch (e) {
+        console.warn(q, e.message);
+        if (e.message === "429" || ++errors >= 4) {
+          process.exitCode = e.message === "429" ? 2 : 1;
+          break outer;
+        }
+      }
     }
-  }
+} finally {
+  await browser?.close();
+}

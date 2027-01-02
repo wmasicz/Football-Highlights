@@ -486,3 +486,72 @@ test("waiting list excludes live, old and already playable matches", () => {
   );
   assert.deepEqual(waitingFixtures([g], [{ fixtureId: "42" }], now), []);
 });
+
+import { alternateQuery, planRetries, resolveClips } from "./backend/retry.mjs";
+test("a blocked clip triggers a different search and publishes only working alternatives", async () => {
+  const game = {
+    id: "a",
+    league: "La Liga",
+    date: "2027-01-02",
+    home: "Rayo Vallecano",
+    away: "Atlético Madrid",
+    round: "18",
+    season: "2026-2027",
+  };
+  const rows = [{ id: "blocked1111", game: "a" }],
+    calls = [];
+  const { additions, checked } = await resolveClips(
+    [game],
+    () => rows,
+    async (queue) => {
+      calls.push(queue.map((r) => r[2]));
+      return queue
+        .filter((r) => !r[2].startsWith("blocked"))
+        .map((r) => ({ id: r[2] }));
+    },
+    async (remaining) => {
+      assert.deepEqual(remaining, [game]);
+      assert.notEqual(alternateQuery(game, 0), alternateQuery(game, 1));
+      rows.push(
+        { id: "working1111", game: "a" },
+        { id: "working2222", game: "a" },
+      );
+    },
+  );
+  assert.equal(checked, 3);
+  assert.deepEqual(calls, [["blocked1111"], ["working1111", "working2222"]]);
+  const next = appendVerified([], additions);
+  assert.equal(next[0].id, "working1111");
+  assert.deepEqual(next[0].alternatives, ["working2222"]);
+  assert.equal(
+    planRetries([game], [], next, Date.parse("2027-01-02")).pending.length,
+    0,
+  );
+});
+test("unresolved fixtures survive a fresh runner and rotate after the recent window", async () => {
+  const backlog = Array.from({ length: 13 }, (_, i) => ({
+    fixtureId: String(i),
+    league: "Serie A",
+    date: "2026-09-10",
+    title: "A vs B" + i,
+  }));
+  const tried = new Set();
+  for (let i = 0; i < 3; i++) {
+    const { pending, active } = planRetries(
+      [],
+      backlog,
+      [],
+      Date.parse("2027-01-02") + i * 14400000,
+    );
+    assert.equal(pending.length, 13);
+    assert.equal(active.length, 5);
+    const result = await resolveClips(
+      active,
+      () => [],
+      async () => assert.fail(),
+      (games) => games.forEach((g) => tried.add(g.id)),
+    );
+    assert.equal(result.additions.length, 0);
+  }
+  assert.equal(tried.size, 13);
+});

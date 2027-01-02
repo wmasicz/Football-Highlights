@@ -1,4 +1,5 @@
-﻿import { writeFileSync } from "node:fs";
+﻿import { planRetries } from "./retry.mjs";
+import { readFileSync, writeFileSync } from "node:fs";
 export function waitingFixtures(games, catalogue, now = Date.now()) {
   const available = new Set(catalogue.map((x) => x.fixtureId));
   const titles = new Set(
@@ -25,8 +26,30 @@ export function waitingFixtures(games, catalogue, now = Date.now()) {
     );
 }
 export function saveWaiting(games, catalogue) {
-  writeFileSync(
-    "src/awaiting.json",
-    JSON.stringify(waitingFixtures(games, catalogue), null, 2) + "\n",
+  const backlog = JSON.parse(readFileSync("src/awaiting.json", "utf8"));
+  saveBacklog(
+    planRetries(games, backlog, catalogue, Date.now()).pending,
+    catalogue,
   );
+}
+
+export function saveBacklog(pending, catalogue) {
+  const available = new Set(catalogue.map((r) => r.fixtureId));
+  const rows = pending
+    .filter((g) => !available.has(g.id))
+    .map((g) => ({
+      fixtureId: g.id,
+      league: g.league,
+      title: g.home + " vs " + g.away,
+      date: g.date,
+      season: g.season,
+      round: g.round,
+      homeId: g.homeId ?? undefined,
+      awayId: g.awayId ?? undefined,
+    }))
+    .sort(
+      (a, b) =>
+        b.date.localeCompare(a.date) || a.fixtureId.localeCompare(b.fixtureId),
+    );
+  writeFileSync("src/awaiting.json", JSON.stringify(rows, null, 2) + "\n");
 }
