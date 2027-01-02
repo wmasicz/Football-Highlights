@@ -578,6 +578,19 @@ dialog {
   outline-offset: 3px;
 }
 @media (max-width: 600px) {
+  body {
+    margin-inline: 0;
+  }
+  .toolbar .team-search {
+    width: calc(50% - 4px);
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .competition-toggle {
+    width: calc(50% - 4px);
+    max-width: none;
+    justify-content: center;
+  }
   .preferences {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -586,6 +599,12 @@ dialog {
   .preferences label {
     padding-inline: 4px;
     gap: 5px;
+  }
+}
+@media (max-width: 359px) {
+  .team-search > svg,
+  .competition-toggle img {
+    display: none;
   }
 }
 .card.waiting {

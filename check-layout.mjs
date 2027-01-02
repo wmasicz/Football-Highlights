@@ -27,6 +27,7 @@ try {
   for (const [width, height] of [
     [1512, 900],
     [390, 844],
+    [360, 800],
     [320, 680],
   ]) {
     await page.setViewportSize({ width, height });
@@ -48,6 +49,15 @@ try {
         .first()
         .getByText(league, { exact: true })
         .waitFor();
+      if (width <= 600) {
+        const fits = await page.locator(".team-search input").evaluate(input => {
+          const ctx = document.createElement("canvas").getContext("2d");
+          ctx.font = getComputedStyle(input, "::placeholder").font;
+          return document.documentElement.scrollWidth <= innerWidth &&
+            ctx.measureText(input.placeholder).width <= input.clientWidth;
+        });
+        assert.ok(fits, `Search text or page overflows at ${width}px`);
+      }
       const sizes = await page.locator(".card").evaluateAll((cards) =>
         cards.map((card) => {
           const cover = card.querySelector(".cover");
