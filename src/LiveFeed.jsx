@@ -67,20 +67,14 @@ export function LiveFeed({ children }) {
     anchor.current = null;
   }, [feed]);
   if (!feed)
-    return (
-      <main>
-        <p role="status">
-          {failed ? "Could not load highlights." : "Loading highlights…"}
-        </p>
-        {failed && (
-          <button
-            onClick={() => window.dispatchEvent(new Event("refresh-matches"))}
-          >
-            Retry
-          </button>
-        )}
-      </main>
-    );
+    return failed ? (
+      <>
+        <p role="status">Could not load highlights.</p>
+        <button onClick={() => window.dispatchEvent(new Event("refresh-matches"))}>
+          Retry
+        </button>
+      </>
+    ) : null;
   return (
     <>
       {children(feed, now)}

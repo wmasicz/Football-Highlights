@@ -1,3 +1,4 @@
+import Brand from "./Brand";
 ﻿import { gsap } from "gsap";
 import { useLayoutEffect } from "react";
 import React, { useEffect, useRef, useState } from "react";
@@ -214,7 +215,7 @@ const logos = {
   "Serie A": serieA,
   "Ligue 1": ligue1,
 };
-function App({ data, now }) {
+function App({ data, now, available, spoilers }) {
   const matches = React.useMemo(
     () => visibleGames(data, location.origin, now),
     [data, now],
@@ -225,8 +226,6 @@ function App({ data, now }) {
     ],
     [matches],
   );
-  const [available, toggleAvailable] = usePreference("available-only");
-  const [spoilers, toggleSpoilers] = usePreference("hide-spoilers");
   const [savedLeague, setSavedLeague] = useState("");
   const [searchLeague, setSearchLeague] = useState("");
   const [expanded, expand] = useState(false);
@@ -372,29 +371,7 @@ function App({ data, now }) {
       fixtureMatches(m.title, query),
   );
   return (
-    <main>
-      <header>
-        <h1>
-          ⚽ Football <em>Highlights</em>
-        </h1>
-        <div className="preferences" role="group" aria-label="Highlight preferences">
-          <label>
-            <input type="checkbox" checked={spoilers} onChange={toggleSpoilers} />
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 3l18 18M9 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.7A18 18 0 0 0 2 12s4 7 10 7c2 0 4-.6 5.5-1.6M10 10a3 3 0 0 0 4 4" />
-            </svg>
-            Hide spoilers
-          </label>
-          <label>
-            <input type="checkbox" checked={available} onChange={toggleAvailable} />
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="10" />
-              <path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" />
-            </svg>
-            Available only
-          </label>
-        </div>
-      </header>
+    <>
       <div
         className="toolbar"
         ref={toolbar}
@@ -566,9 +543,38 @@ function App({ data, now }) {
           }}
         />
       )}
+    </>
+  );
+}
+function Page() {
+  const [available, toggleAvailable] = usePreference("available-only");
+  const [spoilers, toggleSpoilers] = usePreference("hide-spoilers");
+  return (
+    <main>
+      <header>
+        <Brand />
+        <div className="preferences" role="group" aria-label="Highlight preferences">
+          <label>
+            <input type="checkbox" checked={spoilers} onChange={toggleSpoilers} />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 3l18 18M9 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 6.7A18 18 0 0 0 2 12s4 7 10 7c2 0 4-.6 5.5-1.6M10 10a3 3 0 0 0 4 4" />
+            </svg>
+            Hide spoilers
+          </label>
+          <label>
+            <input type="checkbox" checked={available} onChange={toggleAvailable} />
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path fill="currentColor" stroke="none" d="M10 7.5v9l7-4.5z" />
+            </svg>
+            Available only
+          </label>
+        </div>
+      </header>
+      <LiveFeed>
+        {(data, now) => <App data={data} now={now} available={available} spoilers={spoilers} />}
+      </LiveFeed>
     </main>
   );
 }
-createRoot(document.getElementById("root")).render(
-  <LiveFeed>{(data, now) => <App data={data} now={now} />}</LiveFeed>,
-);
+createRoot(document.getElementById("root")).render(<Page />);

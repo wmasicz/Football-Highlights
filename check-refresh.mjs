@@ -42,14 +42,18 @@ try {
   let data = initial,
     fail = false,
     downloads = 0;
-  await context.route("**/*", (route) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await context.route("**/*", async (route) => {
     const url = route.request().url();
     if (!url.startsWith(base)) return route.abort();
     const file = url.slice(base.length).split("?")[0];
-    if (file === "data/version.json")
+    if (file === "data/version.json") {
+      await gate;
       return route.fulfill({
         json: { version: data.version, count: data.matches.length },
       });
+    }
     if (file === "data/matches.json") {
       downloads++;
       return fail
@@ -58,14 +62,23 @@ try {
     }
     return route.fulfill({ path: "dist/" + (file || "index.html") });
   });
-  await p.goto(base);
+  await p.goto(base, { waitUntil: "domcontentloaded" });
+  const brand = p.getByRole("heading", { name: "Football Highlights" });
+  await brand.waitFor();
+  assert.equal(await brand.locator(".brand-text span").count(), 18);
+  assert.equal(await p.locator(".card").count(), 0);
+  assert.doesNotMatch(await p.locator("body").innerText(), /loading highlights/i);
+  assert.equal(await brand.locator("path").evaluate(el => getComputedStyle(el).fill), "rgb(187, 245, 76)");
+  release();
   await p.locator(".waiting").waitFor();
   await p.getByLabel("Available only").check();
   assert.equal(await p.locator(".waiting").count(), 0);
   await p.getByLabel("Available only").uncheck();
   await p.getByLabel("Hide spoilers").check();
   assert.equal(await p.locator(".thumbnail").count(), 0);
+  await p.emulateMedia({ reducedMotion: "reduce" });
   await p.reload();
+  assert.equal(await brand.locator(".brand-text span").last().evaluate(el => getComputedStyle(el).transform), "none");
   await p.locator(".waiting").waitFor();
   assert(await p.getByLabel("Hide spoilers").isChecked());
   await p.getByLabel("Hide spoilers").uncheck();

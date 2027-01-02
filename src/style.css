@@ -33,17 +33,34 @@ small,
 dialog a {
   color: var(--accent);
 }
-header span,
 p,
 time {
   font-size: 14px;
   color: #acbdc7;
 }
-h1 {
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  white-space: nowrap;
   font-size: clamp(24px, 2.4vw, 28px);
   letter-spacing: -0.035em;
   line-height: 1.2;
   margin: 0;
+}
+.brand-mark svg {
+  display: block;
+  height: 1.55em;
+  width: auto;
+  color: var(--accent);
+  overflow: visible;
+}
+.brand-text {
+  overflow: hidden;
+  padding-right: 0.09em;
+}
+.brand-text span {
+  display: inline-block;
 }
 button,
 input {
@@ -486,6 +503,9 @@ p button {
   width: var(--frame-size, 100%);
   height: var(--frame-size, 100%);
 }
+.feedback:empty {
+  display: none;
+}
 .feedback {
   padding: 12px;
   background: #243440;
@@ -574,7 +594,7 @@ dialog {
   outline-offset: 3px;
 }
 @media (max-width: 680px) {
-  header h1 {
+  header .brand {
     font-size: min(8.25vw, 34px);
   }
   header {
