@@ -1,8 +1,11 @@
 ﻿import { api, competitions, run, addClip, all } from "./store.mjs";
-import { seasonRounds, retryRound } from "./rounds.mjs";
+import { seasonRounds, retryRound, rollingRounds } from "./rounds.mjs";
 import { recent } from "../src/feed.js";
 const requested = process.argv.slice(2);
 const rolling = process.env.ROLLING_SYNC === "1";
+const previous = rolling
+  ? (await import("../src/catalogue.json", { with: { type: "json" } })).default
+  : [];
 let received = 0;
 const order = Object.entries(competitions).sort(
   (a, b) =>
@@ -29,8 +32,10 @@ for (
           String(latest.idLeague) !== id
         ) {
           console.warn("Missing round", league);
-          if (rolling)
+          process.exitCode = 1;
+          if (rolling) {
             console.warn("::warning::Missing latest round for " + league);
+          }
           continue;
         }
         const highest = all(
@@ -54,7 +59,10 @@ for (
               season,
             );
         plans.set(id, {
-          rounds: rolling ? rounds.slice(0, 4) : rounds,
+          rounds:
+            rolling && !forced
+              ? rollingRounds(id, league, latest, previous, Date.now())
+              : rounds,
           season,
           revisit: retryRound(rounds, missing, Date.now()),
         });
@@ -150,8 +158,10 @@ for (
       console.log(league, round, rows.length, count);
     } catch (e) {
       console.warn(league, e.message);
-      if (rolling)
+      process.exitCode = 1;
+      if (rolling) {
         console.warn("::warning::Fixture fetch failed for " + league);
+      }
       if (e.message.includes("429")) process.exit(2);
     }
   }

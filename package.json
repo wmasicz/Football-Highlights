@@ -9,6 +9,7 @@
     "test": "node --test",
     "smoke": "node smoke.mjs",
     "refresh": "node backend/sync.mjs",
+    "status": "node backend/status.mjs",
     "coverage": "node backend/report.mjs",
     "sync": "node backend/sync.mjs --watch"
   },

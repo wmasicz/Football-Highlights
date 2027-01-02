@@ -6,7 +6,7 @@ import { appendVerified } from "./append.mjs";
 if (existsSync(".local/football.sqlite"))
   throw Error("Use a fresh checkout for rolling sync");
 process.env.ROLLING_SYNC = "1";
-const { all, run } = await import("./store.mjs");
+const { all } = await import("./store.mjs");
 const { refreshUEFA, supplement } = await import("./uefa.mjs");
 const { verifyClips } = await import("./verify.mjs");
 const path = "src/catalogue.json";
@@ -35,13 +35,10 @@ if (
 )
   throw Error("No usable round responses");
 const known = new Set(previous.map((x) => x.fixtureId));
-for (const g of games) {
-  if (known.has(g.id)) run("DELETE FROM games WHERE id=?", g.id);
-}
 stage("handles");
 stage("channels", "--feeds-only");
 stage("broadcasts", "--recent");
-const missing = supplement(all("SELECT * FROM games WHERE finished=1")).filter(
+const missing = supplement([...games]).filter(
   (g) => !known.has(g.id) && Date.parse(g.date) >= Date.now() - 14 * 86400000,
 );
 const byGame = new Map(missing.map((g) => [g.id, g]));
@@ -58,21 +55,40 @@ const additions = verified.map((row) => {
   return { ...row, fixtureId: g.id, season: g.season, round: g.round };
 });
 const next = appendVerified(previous, additions);
+if (queue.length && !verified.length) {
+  console.warn("::warning::No candidate passed playback and metadata checks");
+  if (queue.length >= 3) warnings.push("playback");
+}
+const published = new Set(next.map((row) => row.fixtureId));
+const waiting = missing.filter((g) => !published.has(g.id));
 const summary = [
   now.toISOString(),
   games.length + " recent fixtures",
-  missing.length + " awaiting highlights",
+  waiting.length + " awaiting highlights",
   queue.length + " candidates",
   next.length - previous.length + " added",
   "Incomplete stages: " + (warnings.join(", ") || "none"),
 ].join(" | ");
 console.log(summary);
-if (process.env.GITHUB_STEP_SUMMARY)
-  writeFileSync(process.env.GITHUB_STEP_SUMMARY, summary + "\n");
-if (queue.length && !verified.length) {
-  console.warn("::warning::No candidate passed playback and metadata checks");
-  if (queue.length >= 3) warnings.push("playback");
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const lines = waiting.map((g) =>
+    [g.date, g.league, g.home + " vs " + g.away]
+      .join(" | ")
+      .replace(/[^\p{L}\p{N} .|'-]/gu, " "),
+  );
+  writeFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    [
+      summary,
+      "",
+      "### Waiting for verified highlights",
+      "",
+      ...lines.map((line) => "    " + line),
+      "",
+    ].join("\n"),
+  );
 }
+
 if (next.length > previous.length)
   writeFileSync(path, JSON.stringify(next, null, 2) + "\n");
 if (warnings.length) writeFileSync(".local/incomplete", warnings.join(", "));

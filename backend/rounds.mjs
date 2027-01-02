@@ -25,3 +25,26 @@ export function retryRound(rounds, missing, now) {
     )
     .sort((a, b) => a.stamp - b.stamp)[0]?.round;
 }
+
+// A postponed fixture can be the latest result even after many later rounds.
+// Recover the current round from the saved catalogue on a clean runner.
+export function rollingRounds(id, league, latest, previous, now) {
+  const prior = previous.filter(
+    (row) =>
+      row.league === league &&
+      row.season === latest.strSeason &&
+      Number(row.round) > 0 &&
+      Number(row.round) < 50,
+  );
+  const highest = Math.max(0, ...prior.map((row) => Number(row.round)));
+  const rounds = seasonRounds(id, latest.intRound, highest);
+  const recent = prior.filter(
+    (row) => Date.parse(row.date) >= now - 14 * 86400000,
+  );
+  const start = Math.min(...recent.map((row) => Number(row.round)));
+  // Also cover a completely missing round between two known matchdays.
+  return rounds.filter(
+    (round, index) =>
+      index < 4 || (round >= start && round <= highest && round >= highest - 6),
+  );
+}

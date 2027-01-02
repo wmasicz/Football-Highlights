@@ -1,14 +1,8 @@
 ﻿import { refreshUEFA } from "./uefa.mjs";
 import { spawn } from "node:child_process";
-import { run, db } from "./store.mjs";
-db.exec(
-  "CREATE TABLE IF NOT EXISTS jobs(name TEXT PRIMARY KEY,started INTEGER,finished INTEGER)",
-);
-db.exec(
-  "INSERT OR IGNORE INTO jobs SELECT 'sync',max(checked),max(checked) FROM clips HAVING max(checked)>0",
-);
-const interval = 4 * 3600000;
-
+import { db } from "./store.mjs";
+import { scheduler } from "./scheduler.mjs";
+const jobs = scheduler(db);
 const watch = process.argv.includes("--watch");
 function stage(script, ...args) {
   return new Promise((resolve, reject) => {
@@ -26,32 +20,27 @@ function stage(script, ...args) {
 }
 async function refresh() {
   const time = Date.now();
-  const lock = run(
-    `INSERT INTO jobs VALUES('sync',?,NULL)
- ON CONFLICT(name) DO UPDATE SET started=excluded.started,finished=NULL
- WHERE (jobs.finished IS NULL AND jobs.started<?) OR (jobs.finished IS NOT NULL AND jobs.started<=?)`,
-    time,
-    time - 3600000,
-    time - (watch ? interval : 0),
-  );
-  if (!lock.changes) return;
+  if (!jobs.start(time, !watch)) return;
+  const timer = setInterval(() => jobs.heartbeat(time, Date.now()), 60000);
+  let ok = false;
   try {
     const now = new Date();
     await refreshUEFA(now.getFullYear() + Number(now.getMonth() >= 6));
-    const fixtures = await stage("fixtures");
-    if (fixtures === 0) {
-      await stage("handles");
-      await stage("channels");
-      await stage("broadcasts", "--recent");
-    } else console.warn("Partial fixture sync", fixtures);
-    if ((await stage("process")) !== 0)
-      throw Error("Playback validation failed");
+    const failed = [];
+    for (const [script, ...args] of [
+      ["fixtures"],
+      ["handles"],
+      ["channels"],
+      ["broadcasts", "--recent"],
+      ["process"],
+    ]) {
+      if ((await stage(script, ...args)) !== 0) failed.push(script);
+    }
+    if (failed.length) throw Error("Incomplete sync: " + failed.join(", "));
+    ok = true;
   } finally {
-    run(
-      "UPDATE jobs SET finished=? WHERE name='sync' AND started=?",
-      Date.now(),
-      time,
-    );
+    clearInterval(timer);
+    jobs.finish(time, Date.now(), ok);
   }
 }
 do {

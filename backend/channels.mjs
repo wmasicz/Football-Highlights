@@ -63,17 +63,30 @@ if (!process.argv.includes("--feeds-only"))
       if (e.message.includes("429")) break;
     }
   }
+const covered = new Set(
+  process.env.ROLLING_SYNC === "1"
+    ? (
+        await import("../src/catalogue.json", { with: { type: "json" } })
+      ).default.map((r) => r.fixtureId)
+    : [],
+);
+let attempts = 0,
+  successes = 0;
 if (!process.argv.includes("--discover-only"))
   for (const club of all(
     "SELECT c.* FROM clubs c LEFT JOIN feeds f ON f.id=c.id WHERE channel IS NOT NULL AND COALESCE(f.checked,0)<? ORDER BY COALESCE(f.checked,0) LIMIT 250",
     now - 3 * 3600000,
   )) {
     try {
-      const xml = await youtube("/feeds/videos.xml?channel_id=" + club.channel);
       const games = all(
         "SELECT * FROM games WHERE finished=1 AND league!='Primeira Liga' AND ? IN(homeId,awayId)",
         club.id,
-      );
+      ).filter((g) => !covered.has(g.id));
+      if (!games.length) continue;
+      attempts++;
+      const xml = await youtube("/feeds/videos.xml?channel_id=" + club.channel);
+      if (!xml.includes("<feed")) throw Error("Invalid channel feed");
+      successes++;
       for (const entry of xml.split("<entry>").slice(1)) {
         const title = entry.match(/<title>(.*?)<\/title>/)?.[1];
         const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
@@ -89,3 +102,8 @@ if (!process.argv.includes("--discover-only"))
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
+
+if (process.env.ROLLING_SYNC === "1" && attempts && !successes) {
+  console.warn("::warning::No club feed responded");
+  process.exitCode = 1;
+}

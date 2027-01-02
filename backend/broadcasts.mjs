@@ -224,25 +224,33 @@ const lists = Object.entries(broadcasters).map(([league, [query]]) => {
       )
       .filter(
         (g) =>
+          process.env.ROLLING_SYNC === "1" ||
           !all(
             "SELECT id FROM clips WHERE game=? AND state IN ('pending','ok')",
             g.id,
           ).length,
       )
-      .map((g) => [
-        g.home +
-          " " +
-          g.away +
-          " " +
-          term +
-          " after:" +
-          new Date(Date.parse(g.date) - 86400000).toISOString().slice(0, 10) +
-          " before:" +
-          new Date(Date.parse(g.date) + 5 * 86400000)
-            .toISOString()
-            .slice(0, 10),
-        league,
-      ]);
+      .flatMap((g) => {
+        const terms = recent ? [...new Set(["highlights", term])] : [term];
+        const from = new Date(Date.parse(g.date) - 86400000)
+          .toISOString()
+          .slice(0, 10);
+        const until = new Date(Date.parse(g.date) + 5 * 86400000)
+          .toISOString()
+          .slice(0, 10);
+        return terms.map((word) => [
+          g.home +
+            " " +
+            g.away +
+            " " +
+            word +
+            " after:" +
+            from +
+            " before:" +
+            until,
+          league,
+        ]);
+      });
   }
   if (
     process.argv.includes("--clubs") &&

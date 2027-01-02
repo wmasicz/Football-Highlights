@@ -5,13 +5,25 @@ import { clubEmbed } from "./backend/club-embeds.mjs";
 import { ligue1Embed } from "./backend/ligue1.mjs";
 test("Ligue 1 highlights require the reviewed fixture and yield to verified clips", () => {
   const game = {
-    league: "Ligue 1", id: "2489561", date: "2026-11-28",
-    home: "Angers", away: "Lens",
+    league: "Ligue 1",
+    id: "2489561",
+    date: "2026-11-28",
+    home: "Angers",
+    away: "Lens",
   };
-  assert.equal(ligue1Embed(game).embed, "https://ligue1.com/en/videos/l1_video_content_MH2640658");
-  for (const change of [{video: "verified"}, {id: "other"}, {date: "2025-11-28"},
-    {league: "Cup"}, {home: "Lens"}, {away: "Troyes"}]) {
-    assert.equal(ligue1Embed({...game, ...change}), null);
+  assert.equal(
+    ligue1Embed(game).embed,
+    "https://ligue1.com/en/videos/l1_video_content_MH2640658",
+  );
+  for (const change of [
+    { video: "verified" },
+    { id: "other" },
+    { date: "2025-11-28" },
+    { league: "Cup" },
+    { home: "Lens" },
+    { away: "Troyes" },
+  ]) {
+    assert.equal(ligue1Embed({ ...game, ...change }), null);
   }
 });
 test("Forest player only covers the reviewed match until a verified clip exists", () => {
@@ -201,8 +213,14 @@ test("Japanese short highlights match both clubs and exclude unrelated videos", 
     ["Everton vs Fulham", "エヴァートン v フラム"],
     ["Coventry City vs Fulham", "コヴェントリー v フラム"],
     ["Coventry City vs Newcastle United", "コヴェントリー v ニューカッスル"],
-    ["Coventry City vs Brighton and Hove Albion", "コヴェントリー v ブライトン"],
-    ["Brighton and Hove Albion vs Aston Villa", "ブライトン v アストン・ヴィラ"],
+    [
+      "Coventry City vs Brighton and Hove Albion",
+      "コヴェントリー v ブライトン",
+    ],
+    [
+      "Brighton and Hove Albion vs Aston Villa",
+      "ブライトン v アストン・ヴィラ",
+    ],
   ]) {
     const title = `【${teams}｜ショートハイライト】プレミアリーグ2026/27`;
     assert(matchesFixture(fixture, title));
@@ -212,16 +230,20 @@ test("Japanese short highlights match both clubs and exclude unrelated videos", 
   }
 });
 test("Arabic recaps require the right teams and exclude replays and simulations", () => {
-  const title = "ملخص مباراة برايتون آند هوف ألبيون وإيفرتون | الدوري الإنجليزي الممتاز - الجولة 15";
+  const title =
+    "ملخص مباراة برايتون آند هوف ألبيون وإيفرتون | الدوري الإنجليزي الممتاز - الجولة 15";
   assert(isHighlight(title, 180));
   assert(matchesFixture("Brighton and Hove Albion vs Everton", title));
   assert(!matchesFixture("Brighton and Hove Albion vs Aston Villa", title));
-  assert(matchesFixture("Coventry City vs Fulham", "ملخص المباراة كوفنتري - فولهام"));
+  assert(
+    matchesFixture("Coventry City vs Fulham", "ملخص المباراة كوفنتري - فولهام"),
+  );
   assert(!isHighlight(title + " المباراة كاملة", 180));
   assert(!isHighlight("محاكاة " + title, 180));
 });
 test("Thai highlights must identify both clubs", () => {
-  const title = "[Highlights] Premier League 2026/27 : น็อตติ้งแฮม ฟอเรสต์ vs โคเวนทรี ซิตี้ (19-09-69)";
+  const title =
+    "[Highlights] Premier League 2026/27 : น็อตติ้งแฮม ฟอเรสต์ vs โคเวนทรี ซิตี้ (19-09-69)";
   assert.ok(matchesFixture("Nottingham Forest vs Coventry City", title));
   assert.ok(!matchesFixture("Nottingham Forest vs Fulham", title));
 });
@@ -330,9 +352,79 @@ test("Slovak match recaps are supported but full replays are excluded", () => {
 
 import { appendVerified } from "./backend/append.mjs";
 test("rolling sync keeps reviewed clips and only adds new fixtures once", () => {
-  const match = {fixtureId:"1",league:"Premier League",title:"A vs B",date:"2027-01-02",id:"12345678901", alternatives:["abcdefghijk"]};
-  const added = {...match, fixtureId:"2",title:"B vs A",id:"ABCDEFGHIJK"};
-  assert.deepEqual(appendVerified([match],[]),[match]);
-  assert.deepEqual(appendVerified([match],[{...added,fixtureId:"1"},{...added,id:"abcdefghijk"},added,added]),[match,added]);
-  assert.deepEqual(appendVerified([match,added],[added]),[match,added]);
+  const match = {
+    fixtureId: "1",
+    league: "Premier League",
+    title: "A vs B",
+    date: "2027-01-02",
+    id: "12345678901",
+    alternatives: ["abcdefghijk"],
+  };
+  const added = {
+    ...match,
+    fixtureId: "2",
+    title: "B vs A",
+    id: "ABCDEFGHIJK",
+  };
+  assert.deepEqual(appendVerified([match], []), [match]);
+  assert.deepEqual(
+    appendVerified(
+      [match],
+      [
+        { ...added, fixtureId: "1" },
+        { ...added, id: "abcdefghijk" },
+        added,
+        added,
+      ],
+    ),
+    [match, added],
+  );
+  assert.deepEqual(appendVerified([match, added], [added]), [match, added]);
+});
+
+import { rollingRounds } from "./backend/rounds.mjs";
+test("scheduled updates follow the current season despite a postponed result", () => {
+  const latest = { strSeason: "2026-2027", intRound: "4" };
+  const previous = ["17", "19"].map((round) => ({
+    league: "Premier League",
+    season: latest.strSeason,
+    date: "2026-12-30",
+    round,
+  }));
+  previous.push({ ...previous[0], season: "2025-2026", round: "38" });
+  const rounds = rollingRounds(
+    "4328",
+    "Premier League",
+    latest,
+    previous,
+    Date.parse("2027-01-02"),
+  );
+  assert.deepEqual(rounds, [19, 4, 20, 18, 17]);
+});
+
+import { DatabaseSync } from "node:sqlite";
+import { scheduler } from "./backend/scheduler.mjs";
+test("local workers respect locks, retry failure and record only successful syncs", () => {
+  const db = new DatabaseSync(":memory:");
+  const a = scheduler(db),
+    b = scheduler(db),
+    minute = 60000;
+  assert.ok(a.start(0));
+  assert.ok(!b.start(minute, true));
+  assert.ok(a.heartbeat(0, 8 * minute));
+  assert.ok(!b.start(12 * minute));
+  assert.ok(b.start(20 * minute));
+  a.finish(0, 21 * minute, true);
+  b.finish(20 * minute, 22 * minute, false);
+  assert.equal(db.prepare("SELECT * FROM jobs").get(), undefined);
+  assert.ok(!a.start(30 * minute));
+  assert.ok(a.start(37 * minute));
+  a.finish(37 * minute, 40 * minute, true);
+  assert.equal(
+    db.prepare("SELECT finished FROM jobs").get().finished,
+    40 * minute,
+  );
+  assert.ok(!b.start(279 * minute));
+  assert.ok(b.start(280 * minute));
+  db.close();
 });
