@@ -52,6 +52,17 @@ function Video({ match }) {
       "?hl=en&playsinline=1&rel=0&cc_load_policy=0&enablejsapi=1&origin=" +
       encodeURIComponent(location.origin);
     root.replaceChildren(frame);
+    function fitPlayer(target) {
+      const size = target.getSize?.();
+      const ratio = window.devicePixelRatio;
+      // Some mobile Chromium views report physical dimensions to the host
+      // but give the embedded document a viewport smaller by the pixel ratio.
+      if (!size || ratio <= 1.05 ||
+          Math.abs(size.width * ratio - frame.clientWidth) > 3 ||
+          Math.abs(size.height * ratio - frame.clientHeight) > 3) return;
+      root.style.setProperty("--frame-size", ratio * 100 + "%");
+      root.style.setProperty("--frame-limit", 128 / ratio + "vw");
+    }
     const timer = setTimeout(() => {
       if (active) setState("slow");
     }, 12000);
@@ -67,6 +78,7 @@ function Video({ match }) {
           events: {
             onReady: ({ target }) => {
               if (active) {
+                fitPlayer(target);
                 target.unMute();
                 target.playVideo();
               }
@@ -100,6 +112,8 @@ function Video({ match }) {
       clearTimeout(captionTimer);
       clearTimeout(timer);
       player?.destroy();
+      root.style.removeProperty("--frame-size");
+      root.style.removeProperty("--frame-limit");
       root.replaceChildren();
     };
   }, [clip, domain, attempt, source, sources.length]);

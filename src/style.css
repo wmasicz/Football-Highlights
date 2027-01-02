@@ -494,6 +494,10 @@ p button {
 }
 .screen iframe {
   display: block;
+  position: absolute;
+  inset: 0;
+  width: var(--frame-size, 100%);
+  height: var(--frame-size, 100%);
 }
 .feedback {
   padding: 12px;
@@ -510,6 +514,11 @@ dialog {
   max-height: 95dvh;
 }
 .screen {
+  position: relative;
+  overflow: clip;
+  aspect-ratio: 16 / 9;
+  width: min(100%, var(--frame-limit, 100%), max(240px, (95dvh - 112px) * 16 / 9));
+  margin-inline: auto;
   background: #111;
 }
 .cover {
