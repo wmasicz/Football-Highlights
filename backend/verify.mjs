@@ -25,15 +25,17 @@ export function descriptionConfirms(fixture, intro) {
   );
 }
 export async function verifyClips(candidates, onResult) {
-  const b = await chromium.launch({ channel: "msedge" });
+  const b = await chromium.launch({
+    channel: process.platform === "linux" ? "chrome" : "msedge",
+  });
   const good = [];
   async function verify([league, title, id, date]) {
     if (!leagueName(league) || !/^[\w-]{11}$/.test(id)) return;
     const p = await b.newPage();
-    const pages = needsPages(id);
+    const pages = needsPages(id) || process.env.ROLLING_SYNC === "1";
     const timer = setTimeout(
       () => p.close().catch(() => {}),
-      pages ? 200000 : 22000,
+      needsPages(id) ? 200000 : 30000,
     );
     try {
       const url = pages
@@ -103,7 +105,7 @@ export async function verifyClips(candidates, onResult) {
           );
         },
         null,
-        { timeout: pages ? 175000 : 8500 },
+        { timeout: needsPages(id) ? 175000 : 14000 },
       );
       const metadata = await f.evaluate(() => ({
         title: document.title,

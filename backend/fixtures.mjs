@@ -2,6 +2,8 @@
 import { seasonRounds, retryRound } from "./rounds.mjs";
 import { recent } from "../src/feed.js";
 const requested = process.argv.slice(2);
+const rolling = process.env.ROLLING_SYNC === "1";
+let received = 0;
 const order = Object.entries(competitions).sort(
   (a, b) =>
     all("SELECT count(*) n FROM games WHERE league=?", a[1])[0].n -
@@ -27,6 +29,8 @@ for (
           String(latest.idLeague) !== id
         ) {
           console.warn("Missing round", league);
+          if (rolling)
+            console.warn("::warning::Missing latest round for " + league);
           continue;
         }
         const highest = all(
@@ -50,7 +54,7 @@ for (
               season,
             );
         plans.set(id, {
-          rounds,
+          rounds: rolling ? rounds.slice(0, 4) : rounds,
           season,
           revisit: retryRound(rounds, missing, Date.now()),
         });
@@ -107,6 +111,13 @@ for (
             "After Penalties",
           ].includes(m.strStatus),
         );
+        if (
+          rolling &&
+          (!finished ||
+            !(Date.parse(m.dateEvent) >= Date.now() - 14 * 86400000))
+        )
+          continue;
+        received++;
         run(
           "INSERT OR REPLACE INTO games VALUES(?,?,?,?,?,?,?,?,?,?)",
           String(m.idEvent),
@@ -139,6 +150,10 @@ for (
       console.log(league, round, rows.length, count);
     } catch (e) {
       console.warn(league, e.message);
+      if (rolling)
+        console.warn("::warning::Fixture fetch failed for " + league);
       if (e.message.includes("429")) process.exit(2);
     }
   }
+if (rolling && !received)
+  console.warn("::warning::No recent finished fixtures returned");

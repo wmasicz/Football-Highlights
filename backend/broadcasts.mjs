@@ -40,12 +40,18 @@ const games = supplement(
   all(
     "SELECT * FROM games WHERE league!='Primeira Liga' AND finished=1 AND season=? ORDER BY date DESC",
     process.argv.slice(2).find((arg) => /^\d{4}-\d{4}$/.test(arg)) ??
-      all("SELECT max(season) season FROM games WHERE league!='Primeira Liga' AND finished=1")[0].season,
+      all(
+        "SELECT max(season) season FROM games WHERE league!='Primeira Liga' AND finished=1",
+      )[0].season,
   ),
 );
 const covered = new Set(
   all("SELECT game FROM clips WHERE state='ok'").map((c) => c.game),
 );
+if (process.env.ROLLING_SYNC === "1") {
+  for (const row of JSON.parse(readFileSync("src/catalogue.json", "utf8")))
+    covered.add(row.fixtureId);
+}
 const known = new Set(all("SELECT id FROM clips").map((c) => c.id));
 const channels = new Set(
   all("SELECT channel FROM clubs WHERE channel IS NOT NULL").map(
@@ -214,7 +220,7 @@ const lists = Object.entries(broadcasters).map(([league, [query]]) => {
       }[league] ?? "highlights";
     return missing
       .filter(
-        (g) => !recent || Date.parse(g.date) >= Date.now() - 10 * 86400000,
+        (g) => !recent || Date.parse(g.date) >= Date.now() - 14 * 86400000,
       )
       .filter(
         (g) =>

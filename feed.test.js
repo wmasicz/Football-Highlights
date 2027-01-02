@@ -327,3 +327,12 @@ test("Slovak match recaps are supported but full replays are excluded", () => {
   assert(isHighlight("Zostrih | GKS Katowice - MSK Zilina", 262));
   assert(!isHighlight("Zostrih | GKS Katowice - MSK Zilina", 5400));
 });
+
+import { appendVerified } from "./backend/append.mjs";
+test("rolling sync keeps reviewed clips and only adds new fixtures once", () => {
+  const match = {fixtureId:"1",league:"Premier League",title:"A vs B",date:"2027-01-02",id:"12345678901", alternatives:["abcdefghijk"]};
+  const added = {...match, fixtureId:"2",title:"B vs A",id:"ABCDEFGHIJK"};
+  assert.deepEqual(appendVerified([match],[]),[match]);
+  assert.deepEqual(appendVerified([match],[{...added,fixtureId:"1"},{...added,id:"abcdefghijk"},added,added]),[match,added]);
+  assert.deepEqual(appendVerified([match,added],[added]),[match,added]);
+});
