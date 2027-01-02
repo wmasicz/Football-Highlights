@@ -33,12 +33,13 @@ jobs:
       - run: node --test feed.test.js
       - name: Fetch results and verify highlights
         run: node backend/rolling.mjs
-      - run: npm run build
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: published
           persist-credentials: false
+      - name: Export data and test the beta interface
+        run: node backend/build-beta.mjs published/beta
       - name: Publish only the beta site and verified catalogue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,7 +54,7 @@ jobs:
             git push origin HEAD:modernization
           fi
           test "$(git ls-remote origin refs/heads/modernization | cut -f1)" = "$(git rev-parse HEAD)"
-          sed -i 's|<title>Football Highlights</title>|<title>Football Highlights \| Beta</title><meta name="robots" content="noindex" />|' dist/index.html
+
           rsync -a --delete dist/ published/beta/
           cd published
           git add -- beta
@@ -65,9 +66,13 @@ jobs:
           url="https://wmasicz.github.io/Football-Highlights/beta/"
           script=$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' beta/index.html | head -1)
           test -n "$script"
+          version=$(node -p "require('./beta/data/version.json').version")
           live() {
             curl -fsSL --max-time 20 "$url?run=$GITHUB_RUN_ID-$1" | grep -Fq "$script" &&
-            curl -fsSL --max-time 30 "$url$script" -o /dev/null
+            curl -fsSL --max-time 30 "$url$script" -o /dev/null &&
+            curl -fsSL --max-time 20 "${url}data/version.json?run=$GITHUB_RUN_ID-$1" | grep -Fq "$version" &&
+            curl -fsSL --max-time 30 "${url}data/matches.json?v=$version" -o "$RUNNER_TEMP/feed.json" &&
+            node -e "if (require(process.argv[1]).version !== process.argv[2]) process.exit(1)" "$RUNNER_TEMP/feed.json" "$version"
           }
           if ! live 0; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
