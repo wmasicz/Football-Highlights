@@ -1,6 +1,9 @@
 ﻿import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
-import { youtubeHost } from "./src/playback.js";
+const youtubeHost = (search) =>
+  search === "?player=private"
+    ? "https://www.youtube-nocookie.com"
+    : "https://www.youtube.com";
 const live = process.argv.includes("--live");
 const base = "https://wmasicz.github.io/Football-Highlights/beta/";
 const b = await chromium.launch({
@@ -71,7 +74,7 @@ try {
   ).values();
   async function run() {
     for (const id of cases)
-      for (const mode of ["", "?player=standard"]) await probe(id, mode);
+      for (const mode of ["", "?player=private"]) await probe(id, mode);
   }
   await Promise.all([run(), run()]);
 } finally {

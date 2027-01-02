@@ -2,7 +2,12 @@
 import { isHighlight } from "./match.mjs";
 import { chromium } from "playwright-core";
 import { leagueName } from "../src/leagues.js";
-import { needsPages, pagesOrigin } from "../src/playback.js";
+import {
+  needsPages,
+  pagesOrigin,
+  standardHost,
+  privateHost,
+} from "../src/playback.js";
 import reviewed from "./reviewed.json" with { type: "json" };
 
 // A reviewed club upload can omit its own club name or the word highlights.
@@ -29,7 +34,7 @@ export async function verifyClips(candidates, onResult) {
     channel: process.platform === "linux" ? "chrome" : "msedge",
   });
   const good = [];
-  async function verify([league, title, id, date]) {
+  async function verify([league, title, id, date], domain = standardHost) {
     if (!leagueName(league) || !/^[\w-]{11}$/.test(id)) return;
     const p = await b.newPage();
     const pages = needsPages(id) || process.env.ROLLING_SYNC === "1";
@@ -56,16 +61,19 @@ export async function verifyClips(candidates, onResult) {
       );
       await p.addScriptTag({ url: "https://www.youtube.com/iframe_api" });
       await p.waitForFunction(() => window.YT?.Player, null, { timeout: 8000 });
-      await p.evaluate((videoId) => {
-        new YT.Player(document.body.firstElementChild, {
-          videoId,
-          width: 720,
-          height: 420,
-          host: "https://www.youtube-nocookie.com",
-          playerVars: { hl: "en", origin: location.origin, playsinline: 1 },
-          events: { onError: (e) => (window.playerError = e.data) },
-        });
-      }, id);
+      await p.evaluate(
+        ([videoId, host]) => {
+          new YT.Player(document.body.firstElementChild, {
+            videoId,
+            width: 720,
+            height: 420,
+            host,
+            playerVars: { hl: "en", origin: location.origin, playsinline: 1 },
+            events: { onError: (e) => (window.playerError = e.data) },
+          });
+        },
+        [id, domain],
+      );
       const frame = p.frameLocator("iframe");
       await frame
         .locator("video, .ytp-error-content-wrap")
@@ -87,9 +95,7 @@ export async function verifyClips(candidates, onResult) {
         await p.mouse.click(360, 210);
       const f = p
         .frames()
-        .find((frame) =>
-          frame.url().startsWith("https://www.youtube-nocookie.com/embed/"),
-        );
+        .find((frame) => frame.url().startsWith(domain + "/embed/"));
       await f.waitForFunction(
         () => {
           if (document.body.innerText.includes("This video is unavailable"))
@@ -154,11 +160,16 @@ export async function verifyClips(candidates, onResult) {
         : error.name === "TimeoutError" || p.isClosed()
           ? "timeout"
           : error.message.split("\n")[0];
+      if (domain === standardHost) {
+        clearTimeout(timer);
+        await p.close();
+        return verify([league, title, id, date], privateHost);
+      }
       console.log("Unconfirmed", title, id, reason);
       onResult(id, false, reason);
     } finally {
       clearTimeout(timer);
-      await p.close();
+      if (!p.isClosed()) await p.close();
     }
   }
   try {

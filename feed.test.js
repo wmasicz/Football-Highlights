@@ -51,7 +51,7 @@ test("only YouTube IDs enter player", () => {
   );
   assert.equal(
     recent({ strVideo: "https://youtu.be/abcdefghijk" }).videos[0].src,
-    "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    "https://www.youtube.com/embed/abcdefghijk",
   );
 });
 import { leagueName, leagues } from "./src/leagues.js";
@@ -589,14 +589,20 @@ test("waiting cards expire after 48 hours and never duplicate a ready match", ()
   assert.equal(visibleGames(data, "localhost", now).length, 1);
 });
 
-import { youtubeHost } from "./src/playback.js";
-test("only the explicit standard player test changes the embedded host", () => {
-  assert.equal(youtubeHost("?player=standard"), "https://www.youtube.com");
-  for (const search of [
-    "",
-    "?player=private",
-    "?player=other",
-    "?player=https://example.com",
-  ])
-    assert.equal(youtubeHost(search), "https://www.youtube-nocookie.com");
+import { playbackSources } from "./src/playback.js";
+test("playback retries each verified clip in the privacy player before changing clips", () => {
+  const match = { id: "one", alternatives: ["two", "one"] };
+  const standard = "https://www.youtube.com",
+    privacy = "https://www.youtube-nocookie.com";
+  for (const query of ["", "?player=standard", "?player=https://example.com"])
+    assert.deepEqual(playbackSources(match, query), [
+      { id: "one", host: standard },
+      { id: "one", host: privacy },
+      { id: "two", host: standard },
+      { id: "two", host: privacy },
+    ]);
+  assert.deepEqual(playbackSources(match, "?player=private"), [
+    { id: "one", host: privacy },
+    { id: "two", host: privacy },
+  ]);
 });

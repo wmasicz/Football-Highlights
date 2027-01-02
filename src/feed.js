@@ -1,4 +1,5 @@
-﻿export function day(offset = 0, date = new Date()) {
+import { standardHost } from "./playback.js";
+export function day(offset = 0, date = new Date()) {
   const d = new Date(date);
   d.setDate(d.getDate() - offset);
   return d.toLocaleDateString("sv-SE");
@@ -22,7 +23,7 @@ export function recent(row, date) {
     videos: [
       {
         title: "YouTube",
-        src: "https://www.youtube-nocookie.com/embed/" + id,
+        src: standardHost + "/embed/" + id,
         link: "https://www.youtube.com/watch?v=" + id,
       },
     ],

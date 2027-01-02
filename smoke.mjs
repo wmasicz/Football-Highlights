@@ -198,8 +198,9 @@ try {
   assert.equal(page.context().pages().length, 1);
   await page.getByLabel("Close player").click();
   await page.locator("iframe").waitFor({ state: "detached" });
-  await page.route("https://www.youtube-nocookie.com/**", (route) =>
-    route.abort(),
+  await page.route(
+    /^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\//,
+    (route) => route.abort(),
   );
   const { default: videos } = await import("./src/catalogue.json", {
     with: { type: "json" },
@@ -215,7 +216,7 @@ try {
     await page.getByLabel("Match address").inputValue(),
     "http://127.0.0.1:5173/#match/" + derby.id,
   );
-  await page.unroute("https://www.youtube-nocookie.com/**");
+  await page.unroute(/^https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\//);
   await page.getByRole("button", { name: "Retry" }).click();
   await page
     .locator(".feedback")

@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LiveFeed, MatchArt, usePreference } from "./LiveFeed";
 import { visibleGames } from "./live";
-import { youtubeHost } from "./playback";
+import { playbackSources } from "./playback";
 import "./style.css";
 
 import { leagues } from "./leagues.js";
@@ -32,7 +32,8 @@ function Video({ match }) {
   const host = useRef();
   const [state, setState] = useState("loading");
   const [source, switchSource] = useState(0);
-  const clip = source === 0 ? match.id : match.alternatives[source - 1];
+  const sources = playbackSources(match, location.search);
+  const { id: clip, host: domain } = sources[source];
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true,
@@ -44,7 +45,7 @@ function Video({ match }) {
     frame.allowFullscreen = true;
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.src =
-      youtubeHost(location.search) +
+      domain +
       "/embed/" +
       clip +
       "?hl=en&playsinline=1&enablejsapi=1&origin=" +
@@ -75,7 +76,7 @@ function Video({ match }) {
             onAutoplayBlocked: () => update("manual"),
             onError: () => {
               if (!active) return;
-              if (source < (match.alternatives?.length ?? 0)) {
+              if (source + 1 < sources.length) {
                 update("loading");
                 switchSource(source + 1);
               } else update("error");
@@ -90,7 +91,7 @@ function Video({ match }) {
       player?.destroy();
       root.replaceChildren();
     };
-  }, [clip, attempt]);
+  }, [clip, domain, attempt, source, sources.length]);
   return (
     <>
       <div className="screen" ref={host} />
@@ -126,8 +127,8 @@ function Video({ match }) {
                   location.origin +
                   location.pathname +
                   (new URLSearchParams(location.search).get("player") ===
-                  "standard"
-                    ? "?player=standard"
+                  "private"
+                    ? "?player=private"
                     : "") +
                   "#match/" +
                   match.id
@@ -150,12 +151,7 @@ function Player({ match, onClose }) {
       <form method="dialog">
         <button aria-label="Close player">✕</button>
       </form>
-      <small>
-        {match.league}
-        {!match.embed &&
-          new URLSearchParams(location.search).get("player") === "standard" &&
-          " · Standard player test"}
-      </small>
+      <small>{match.league}</small>
       <h2>{match.title}</h2>
       {match.embed ? (
         <iframe

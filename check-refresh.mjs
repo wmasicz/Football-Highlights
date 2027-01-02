@@ -4,7 +4,10 @@ const browser = await chromium.launch({
   channel: process.platform === "linux" ? "chrome" : "msedge",
 });
 try {
-  const p = await browser.newPage({ viewport: { width: 1250, height: 840 } });
+  const context = await browser.newContext({
+    viewport: { width: 1250, height: 840 },
+  });
+  const p = await context.newPage();
   const base = "http://127.0.0.1:5173/beta/";
   const date = new Date().toISOString().slice(0, 10);
   const since = new Date().toISOString();
@@ -39,7 +42,7 @@ try {
   let data = initial,
     fail = false,
     downloads = 0;
-  await p.route("**/*", (route) => {
+  await context.route("**/*", (route) => {
     const url = route.request().url();
     if (!url.startsWith(base)) return route.abort();
     const file = url.slice(base.length).split("?")[0];
@@ -121,6 +124,53 @@ try {
   await refresh();
   await p.locator(".card").filter({ hasText: "New vs 1" }).waitFor();
   assert(Math.abs((await anchor.boundingBox()).y - y) < 2);
+  await p.getByLabel("Available only").check();
+  await p.getByLabel("Hide spoilers").check();
+  await p.close();
+  const again = await context.newPage();
+  data = initial;
+  await again.goto(base);
+  assert(await again.getByLabel("Available only").isChecked());
+  assert(await again.getByLabel("Hide spoilers").isChecked());
+  assert.equal(await again.locator(".waiting, .thumbnail").count(), 0);
+  await again.getByLabel("Available only").uncheck();
+  await again.getByLabel("Hide spoilers").uncheck();
+  await again.close();
+  const last = await context.newPage();
+  data = {
+    version: "test",
+    pending: [],
+    matches: [{ ...ready, embed: undefined, alternatives: ["12345678901"] }],
+  };
+  await last.goto(base);
+  await last.locator(".thumbnail").first().waitFor({ state: "attached" });
+  assert(!(await last.getByLabel("Available only").isChecked()));
+  assert(!(await last.getByLabel("Hide spoilers").isChecked()));
+  await last.evaluate(() => {
+    window.attempts = [];
+    window.YT = {
+      Player: class {
+        constructor(frame, { events }) {
+          window.attempts.push(frame.src.split("?")[0]);
+          queueMicrotask(() =>
+            window.attempts.length < 3
+              ? events.onError({ data: 150 })
+              : events.onStateChange({ data: 1 }),
+          );
+        }
+        destroy() {}
+      },
+    };
+  });
+  await last.locator(".card").click();
+  await last.waitForFunction(() => window.attempts.length === 3);
+  assert.deepEqual(await last.evaluate(() => window.attempts), [
+    "https://www.youtube.com/embed/abcdefghijk",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk",
+    "https://www.youtube.com/embed/12345678901",
+  ]);
+  assert.equal(context.pages().length, 1);
+  console.log("Passed preferences on return and embedded player fallback");
   console.log(
     "Passed live replacement, preference persistence, unchanged manifest, failed fetch, player, filter and scroll checks",
   );
