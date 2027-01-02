@@ -148,10 +148,20 @@ try {
   assert(!(await last.getByLabel("Hide spoilers").isChecked()));
   await last.evaluate(() => {
     window.attempts = [];
+    window.startup = [];
     window.YT = {
       Player: class {
         constructor(frame, { events }) {
           window.attempts.push(frame.src.split("?")[0]);
+          const target = {
+            unMute: () => window.startup.push("sound"),
+            playVideo: () => window.startup.push("play"),
+            getOptions: () => ["captions"],
+            unloadModule: (name) => window.startup.push(name),
+          };
+          events.onReady({ target });
+          events.onApiChange({ target });
+          events.onApiChange({ target });
           queueMicrotask(() =>
             window.attempts.length < 3
               ? events.onError({ data: 150 })
@@ -164,6 +174,10 @@ try {
   });
   await last.locator(".card").click();
   await last.waitForFunction(() => window.attempts.length === 3);
+  assert.deepEqual(
+    await last.evaluate(() => window.startup),
+    Array(3).fill(["sound", "play", "captions"]).flat(),
+  );
   assert.deepEqual(await last.evaluate(() => window.attempts), [
     "https://www.youtube.com/embed/abcdefghijk",
     "https://www.youtube-nocookie.com/embed/abcdefghijk",

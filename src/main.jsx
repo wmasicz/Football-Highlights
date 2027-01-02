@@ -37,6 +37,7 @@ function Video({ match }) {
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true,
+      captionsInitialized = false,
       player;
     const root = host.current;
     const frame = document.createElement("iframe");
@@ -48,7 +49,7 @@ function Video({ match }) {
       domain +
       "/embed/" +
       clip +
-      "?hl=en&playsinline=1&enablejsapi=1&origin=" +
+      "?hl=en&playsinline=1&cc_load_policy=0&enablejsapi=1&origin=" +
       encodeURIComponent(location.origin);
     root.replaceChildren(frame);
     const timer = setTimeout(() => {
@@ -66,12 +67,23 @@ function Video({ match }) {
           events: {
             onReady: ({ target }) => {
               if (active) {
-                target.mute();
+                target.unMute();
                 target.playVideo();
               }
             },
+            onApiChange: ({ target }) => {
+              // Only change startup defaults. Respect subsequent manual CC changes.
+              if (!active || captionsInitialized) return;
+              if (target.getOptions?.()?.includes("captions")) {
+                captionsInitialized = true;
+                target.unloadModule?.("captions");
+              }
+            },
             onStateChange: ({ data }) => {
-              if (data === 1) update("playing");
+              if (data === 1) {
+                captionsInitialized = true;
+                update("playing");
+              }
             },
             onAutoplayBlocked: () => update("manual"),
             onError: () => {
