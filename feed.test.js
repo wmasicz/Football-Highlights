@@ -588,3 +588,15 @@ test("waiting cards expire after 48 hours and never duplicate a ready match", ()
   data.matches = [{ ...entry, id: "abcdef12345" }];
   assert.equal(visibleGames(data, "localhost", now).length, 1);
 });
+
+import { youtubeHost } from "./src/playback.js";
+test("only the explicit standard player test changes the embedded host", () => {
+  assert.equal(youtubeHost("?player=standard"), "https://www.youtube.com");
+  for (const search of [
+    "",
+    "?player=private",
+    "?player=other",
+    "?player=https://example.com",
+  ])
+    assert.equal(youtubeHost(search), "https://www.youtube-nocookie.com");
+});

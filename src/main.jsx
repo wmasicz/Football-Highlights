@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { LiveFeed, MatchArt, usePreference } from "./LiveFeed";
 import { visibleGames } from "./live";
+import { youtubeHost } from "./playback";
 import "./style.css";
 
 import { leagues } from "./leagues.js";
@@ -43,7 +44,8 @@ function Video({ match }) {
     frame.allowFullscreen = true;
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.src =
-      "https://www.youtube-nocookie.com/embed/" +
+      youtubeHost(location.search) +
+      "/embed/" +
       clip +
       "?hl=en&playsinline=1&enablejsapi=1&origin=" +
       encodeURIComponent(location.origin);
@@ -121,7 +123,14 @@ function Video({ match }) {
                 readOnly
                 onFocus={(e) => e.target.select()}
                 value={
-                  location.origin + location.pathname + "#match/" + match.id
+                  location.origin +
+                  location.pathname +
+                  (new URLSearchParams(location.search).get("player") ===
+                  "standard"
+                    ? "?player=standard"
+                    : "") +
+                  "#match/" +
+                  match.id
                 }
               />
             </>
@@ -141,7 +150,12 @@ function Player({ match, onClose }) {
       <form method="dialog">
         <button aria-label="Close player">✕</button>
       </form>
-      <small>{match.league}</small>
+      <small>
+        {match.league}
+        {!match.embed &&
+          new URLSearchParams(location.search).get("player") === "standard" &&
+          " · Standard player test"}
+      </small>
       <h2>{match.title}</h2>
       {match.embed ? (
         <iframe
@@ -529,7 +543,11 @@ function App({ data, now }) {
           onClose={() => {
             select(null);
             if (location.hash.startsWith("#match/"))
-              history.replaceState(null, "", location.pathname);
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
           }}
         />
       )}

@@ -1,5 +1,10 @@
 // These club uploads returned YouTube 150 on localhost but played on Pages.
 export const pagesOrigin = "https://wmasicz.github.io";
+export function youtubeHost(search) {
+  return new URLSearchParams(search).get("player") === "standard"
+    ? "https://www.youtube.com"
+    : "https://www.youtube-nocookie.com";
+}
 export const needsPages = (id) =>
   [
     "f6J5uTffqso",
