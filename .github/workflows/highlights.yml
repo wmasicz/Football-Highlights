@@ -47,9 +47,9 @@ jobs:
           gh auth setup-git
           git config --global user.name 'github-actions[bot]'
           git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- src/catalogue.json
+          git add -- src/catalogue.json src/awaiting.json
           if ! git diff --cached --quiet; then
-            git commit -m 'Add verified match highlights'
+            git commit -m 'Refresh verified highlights and awaiting fixtures'
             git push origin HEAD:modernization
           fi
           test "$(git ls-remote origin refs/heads/modernization | cut -f1)" = "$(git rev-parse HEAD)"
