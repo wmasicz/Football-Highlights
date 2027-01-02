@@ -10,6 +10,17 @@
   },
   {
     "league": "Premier League",
+    "title": "Newcastle United vs Nottingham Forest",
+    "fixtureId": "2494171",
+    "season": "2026-2027",
+    "round": "18",
+    "id": "facebook-1118807987837652",
+    "embed": "https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Freel%2F1118807987837652%2F&show_text=false&width=720",
+    "image": "https://i.ytimg.com/vi/qoYNI3Z7rcs/hqdefault.jpg",
+    "date": "2026-12-30"
+  },
+  {
+    "league": "Premier League",
     "title": "Fulham vs Arsenal",
     "fixtureId": "2494172",
     "season": "2026-2027",
@@ -882,6 +893,18 @@
     "date": "2026-12-13"
   },
   {
+    "league": "Ligue 1",
+    "title": "Lyon vs Marseille",
+    "fixtureId": "2489587",
+    "season": "2026-2027",
+    "round": "14",
+    "id": "7nKPRr-zbxA",
+    "date": "2026-12-13",
+    "alternatives": [
+      "sMfC6tLzgjs"
+    ]
+  },
+  {
     "league": "Ekstraklasa",
     "title": "Korona Kielce vs Jagiellonia Białystok",
     "fixtureId": "2490345",
@@ -1568,6 +1591,15 @@
     "season": "2026-2027",
     "round": "13",
     "id": "-o2-zvD3cJc",
+    "date": "2026-12-06"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Troyes vs Lyon",
+    "fixtureId": "2489576",
+    "season": "2026-2027",
+    "round": "13",
+    "id": "ebVjMo_O4GE",
     "date": "2026-12-06"
   },
   {
@@ -2382,6 +2414,17 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Angers vs Lens",
+    "fixtureId": "2489561",
+    "season": "2026-2027",
+    "round": "12",
+    "id": "ligue1-2640658",
+    "embed": "https://ligue1.com/en/videos/l1_video_content_MH2640658",
+    "image": "https://s3.eu-west-3.amazonaws.com/ligue1.image/cms/medium_LIGUE_1_2026_24_J12_2640658_highlight_Match_french_vdef_0e526cdb7c.webp",
+    "date": "2026-11-28"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Nice vs Troyes",
     "fixtureId": "2489563",
     "season": "2026-2027",
@@ -2406,6 +2449,18 @@
     "round": "12",
     "id": "Uw4_xVu11bI",
     "date": "2026-11-28"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Le Mans vs Lille",
+    "fixtureId": "2489569",
+    "season": "2026-2027",
+    "round": "12",
+    "id": "e-QNQPEPNiY",
+    "date": "2026-11-28",
+    "alternatives": [
+      "R0p_V9oaUiw"
+    ]
   },
   {
     "league": "Bundesliga",
@@ -2979,6 +3034,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Marseille vs Le Mans",
+    "fixtureId": "2489553",
+    "season": "2026-2027",
+    "round": "11",
+    "id": "Dv06iw6kwj0",
+    "date": "2026-11-22"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Lorient vs Rennes",
     "fixtureId": "2489557",
     "season": "2026-2027",
@@ -3525,6 +3589,15 @@
     "date": "2026-11-08"
   },
   {
+    "league": "Ligue 1",
+    "title": "Lens vs Marseille",
+    "fixtureId": "2489551",
+    "season": "2026-2027",
+    "round": "10",
+    "id": "hrtAOO8-5pM",
+    "date": "2026-11-08"
+  },
+  {
     "league": "Ekstraklasa",
     "title": "Jagiellonia Białystok vs GKS Katowice",
     "fixtureId": "2490306",
@@ -3721,6 +3794,24 @@
     "round": "10",
     "id": "8jYftFpe_tY",
     "date": "2026-11-08"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Paris Saint-Germain vs Troyes",
+    "fixtureId": "2489544",
+    "season": "2026-2027",
+    "round": "10",
+    "id": "ujMFWzHyMhM",
+    "date": "2026-11-07"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Auxerre vs Paris FC",
+    "fixtureId": "2489548",
+    "season": "2026-2027",
+    "round": "10",
+    "id": "W8KCo3DdPTw",
+    "date": "2026-11-07"
   },
   {
     "league": "Ekstraklasa",
@@ -4352,6 +4443,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Lyon vs Angers",
+    "fixtureId": "2489535",
+    "season": "2026-2027",
+    "round": "9",
+    "id": "hFLmtA55tTY",
+    "date": "2026-11-01"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Marseille vs Toulouse",
     "fixtureId": "2489536",
     "season": "2026-2027",
@@ -4745,6 +4845,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Lille vs Lens",
+    "fixtureId": "2489534",
+    "season": "2026-2027",
+    "round": "9",
+    "id": "WP5LZONBfAY",
+    "date": "2026-10-30"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Nice vs Rennes",
     "fixtureId": "2489537",
     "season": "2026-2027",
@@ -4891,6 +5000,18 @@
     "date": "2026-10-27"
   },
   {
+    "league": "Ligue 1",
+    "title": "Paris Saint-Germain vs Lyon",
+    "fixtureId": "2489533",
+    "season": "2026-2027",
+    "round": "8",
+    "id": "C-R76k0ZyBI",
+    "date": "2026-10-26",
+    "alternatives": [
+      "I27slFiI5CU"
+    ]
+  },
+  {
     "league": "La Liga",
     "title": "Sevilla vs Osasuna",
     "fixtureId": "2506263",
@@ -4931,11 +5052,32 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Rennes vs Strasbourg",
+    "fixtureId": "2489528",
+    "season": "2026-2027",
+    "round": "8",
+    "id": "jBszELZUay4",
+    "date": "2026-10-25",
+    "alternatives": [
+      "8mw21TWr_iI"
+    ]
+  },
+  {
+    "league": "Ligue 1",
     "title": "Toulouse vs Troyes",
     "fixtureId": "2489529",
     "season": "2026-2027",
     "round": "8",
     "id": "4Gh8KEDvO-U",
+    "date": "2026-10-25"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Auxerre vs Le Mans",
+    "fixtureId": "2489531",
+    "season": "2026-2027",
+    "round": "8",
+    "id": "21Pjrrq2A0w",
     "date": "2026-10-25"
   },
   {
@@ -5828,6 +5970,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Lyon vs Nice",
+    "fixtureId": "2489518",
+    "season": "2026-2027",
+    "round": "7",
+    "id": "c8I7I0RS2xs",
+    "date": "2026-10-18"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Lorient vs Monaco",
     "fixtureId": "2489520",
     "season": "2026-2027",
@@ -6019,6 +6170,29 @@
     "season": "2026-2027",
     "round": "7",
     "id": "YcBl4QgAOJI",
+    "date": "2026-10-17"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Strasbourg vs Paris Saint-Germain",
+    "fixtureId": "2489519",
+    "season": "2026-2027",
+    "round": "7",
+    "id": "3NMnFA5jK1c",
+    "date": "2026-10-17",
+    "alternatives": [
+      "5eix5bjgT08"
+    ]
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Troyes vs Lens",
+    "fixtureId": "2489521",
+    "season": "2026-2027",
+    "round": "7",
+    "id": "ligue1-2640621",
+    "embed": "https://ligue1.com/en/videos/l1_video_content_MH2640621",
+    "image": "https://s3.eu-west-3.amazonaws.com/ligue1.image/cms/medium_media_130267566_1792358714_3670ed378f.webp",
     "date": "2026-10-17"
   },
   {
@@ -6624,6 +6798,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Rennes vs Auxerre",
+    "fixtureId": "2489511",
+    "season": "2026-2027",
+    "round": "6",
+    "id": "2IZpj5x_1m8",
+    "date": "2026-10-11"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Troyes vs Marseille",
     "fixtureId": "2489514",
     "season": "2026-2027",
@@ -6798,6 +6981,19 @@
     "round": "6",
     "id": "WyVu3T68Abc",
     "date": "2026-10-10"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Paris Saint-Germain vs Le Mans",
+    "fixtureId": "2489509",
+    "season": "2026-2027",
+    "round": "6",
+    "id": "1Tgs_Iqe3mo",
+    "date": "2026-10-10",
+    "alternatives": [
+      "2bVZeVcrU4w",
+      "dVYdhrvHsr8"
+    ]
   },
   {
     "league": "Ligue 1",
@@ -7019,6 +7215,15 @@
     "date": "2026-10-10"
   },
   {
+    "league": "Ligue 1",
+    "title": "Lens vs Lyon",
+    "fixtureId": "2489515",
+    "season": "2026-2027",
+    "round": "6",
+    "id": "d-DeYS7aISg",
+    "date": "2026-10-09"
+  },
+  {
     "league": "Ekstraklasa",
     "title": "Raków Częstochowa vs GKS Katowice",
     "fixtureId": "2490276",
@@ -7073,6 +7278,15 @@
     "season": "2026-2027",
     "round": "5",
     "id": "Gl8ywKYCRV4",
+    "date": "2026-09-20"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Marseille vs Paris Saint-Germain",
+    "fixtureId": "2489506",
+    "season": "2026-2027",
+    "round": "5",
+    "id": "YOTnHX8usTQ",
     "date": "2026-09-20"
   },
   {
@@ -7276,6 +7490,29 @@
     "round": "5",
     "id": "0py0BrSoADQ",
     "date": "2026-09-20"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Angers vs Troyes",
+    "fixtureId": "2489498",
+    "season": "2026-2027",
+    "round": "5",
+    "id": "ligue1-2640595",
+    "embed": "https://ligue1.com/en/videos/l1_video_content_MH2640595",
+    "image": "https://s3.eu-west-3.amazonaws.com/ligue1.image/cms/medium_LIGUE_1_2026_24_J05_2640595_highlight_Match_french_vdef_20260920_7bd198633c.webp",
+    "date": "2026-09-19"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Lyon vs Rennes",
+    "fixtureId": "2489499",
+    "season": "2026-2027",
+    "round": "5",
+    "id": "q4FlyhMFcC0",
+    "date": "2026-09-19",
+    "alternatives": [
+      "2yit-q29FWc"
+    ]
   },
   {
     "league": "Ligue 1",
@@ -7485,6 +7722,15 @@
     "season": "2026-2027",
     "round": "5",
     "id": "aFZ_OTTcUfg",
+    "date": "2026-09-19"
+  },
+  {
+    "league": "Premier League",
+    "title": "Nottingham Forest vs Coventry City",
+    "fixtureId": "2494049",
+    "season": "2026-2027",
+    "round": "5",
+    "id": "Iy2FX5H2ZWY",
     "date": "2026-09-19"
   },
   {
@@ -7827,6 +8073,27 @@
     "season": "2026-2027",
     "round": "4",
     "id": "9in0M6eReoU",
+    "date": "2026-09-13"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Brest vs Paris Saint-Germain",
+    "fixtureId": "2489493",
+    "season": "2026-2027",
+    "round": "4",
+    "id": "9c6BNItVQhY",
+    "date": "2026-09-13",
+    "alternatives": [
+      "-ZqDq0u1znc"
+    ]
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Le Mans vs Lens",
+    "fixtureId": "2489497",
+    "season": "2026-2027",
+    "round": "4",
+    "id": "lITDKmI-SVs",
     "date": "2026-09-13"
   },
   {
@@ -8224,6 +8491,15 @@
     ]
   },
   {
+    "league": "Ligue 1",
+    "title": "Rennes vs Marseille",
+    "fixtureId": "2489490",
+    "season": "2026-2027",
+    "round": "4",
+    "id": "uqNI09lvRUg",
+    "date": "2026-09-11"
+  },
+  {
     "league": "Ekstraklasa",
     "title": "Wisła Kraków vs Jagiellonia Białystok",
     "fixtureId": "2490253",
@@ -8477,6 +8753,15 @@
     "round": "4",
     "id": "qH7JvaLTz_4",
     "date": "2026-09-07"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Angers vs Rennes",
+    "fixtureId": "2489480",
+    "season": "2026-2027",
+    "round": "3",
+    "id": "dY1WxmkHTjc",
+    "date": "2026-09-06"
   },
   {
     "league": "Ligue 1",
@@ -8882,6 +9167,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Lyon vs Auxerre",
+    "fixtureId": "2489481",
+    "season": "2026-2027",
+    "round": "3",
+    "id": "DQn2MAZzWCQ",
+    "date": "2026-09-04"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Paris Saint-Germain vs Monaco",
     "fixtureId": "2489484",
     "season": "2026-2027",
@@ -9038,6 +9332,15 @@
     "season": "2026-2027",
     "round": "2",
     "id": "S_FcgQFZR30",
+    "date": "2026-08-30"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Rennes vs Le Mans",
+    "fixtureId": "2489473",
+    "season": "2026-2027",
+    "round": "2",
+    "id": "f-MTbXYDxAU",
     "date": "2026-08-30"
   },
   {
@@ -9230,6 +9533,17 @@
     "season": "2026-2027",
     "round": "2",
     "id": "8jBXrjNnKNM",
+    "date": "2026-08-29"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Auxerre vs Angers",
+    "fixtureId": "2489477",
+    "season": "2026-2027",
+    "round": "2",
+    "id": "ligue1-2640568",
+    "embed": "https://ligue1.com/en/videos/l1_video_content_MH2640568",
+    "image": "https://s3.eu-west-3.amazonaws.com/ligue1.image/cms/medium_LIGUE_1_2026_24_J02_2640568_highlight_Match_french_vdef_20260830_3d5a44711c.webp",
     "date": "2026-08-29"
   },
   {
@@ -9642,6 +9956,15 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Rennes vs Paris Saint-Germain",
+    "fixtureId": "2489465",
+    "season": "2026-2027",
+    "round": "1",
+    "id": "Q-nWrOw4yEw",
+    "date": "2026-08-23"
+  },
+  {
+    "league": "Ligue 1",
     "title": "Le Havre vs Monaco",
     "fixtureId": "2489468",
     "season": "2026-2027",
@@ -9780,11 +10103,34 @@
   },
   {
     "league": "Ligue 1",
+    "title": "Toulouse vs Lyon",
+    "fixtureId": "2489466",
+    "season": "2026-2027",
+    "round": "1",
+    "id": "csxS6f3XEbw",
+    "date": "2026-08-22",
+    "alternatives": [
+      "Yg20vs_nvcY"
+    ]
+  },
+  {
+    "league": "Ligue 1",
     "title": "Troyes vs Paris FC",
     "fixtureId": "2489467",
     "season": "2026-2027",
     "round": "1",
     "id": "eFpqRCn-5UE",
+    "date": "2026-08-22"
+  },
+  {
+    "league": "Ligue 1",
+    "title": "Lens vs Auxerre",
+    "fixtureId": "2489469",
+    "season": "2026-2027",
+    "round": "1",
+    "id": "ligue1-2640562",
+    "embed": "https://ligue1.com/en/videos/l1_video_content_MH2640562",
+    "image": "https://s3.eu-west-3.amazonaws.com/ligue1.image/cms/small_thumbnail_1710321c34.webp",
     "date": "2026-08-22"
   },
   {

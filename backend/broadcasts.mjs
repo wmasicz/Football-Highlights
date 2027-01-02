@@ -11,7 +11,11 @@ const broadcasters = {
     "tvp_sport",
     "polsat_sport",
   ],
-  "Premier League": ["Premier League skrót", "canalplussportpolska"],
+  "Premier League": [
+    "Premier League skrót",
+    "canalplussportpolska",
+    "monomaxsports",
+  ],
   "La Liga": ["LaLiga skrót", "canalplussportpolska", "elevensportsplofficial"],
   "Europa League": ["Liga Europy skrót", "polsat_sport", "tvp_sport"],
   "Conference League": ["Liga Konferencji skrót", "polsat_sport", "tvp_sport"],

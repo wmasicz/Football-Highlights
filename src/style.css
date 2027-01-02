@@ -440,6 +440,10 @@ button:hover {
   outline: 2px solid var(--accent);
 }
 .cover,
+iframe.league-page {
+  /* The official league page includes navigation above the video. */
+  height: min(74dvh, 680px);
+}
 iframe {
   width: 100%;
   aspect-ratio: 16/9;

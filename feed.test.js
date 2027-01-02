@@ -1,6 +1,35 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
 import { day, recent } from "./src/feed.js";
+import { clubEmbed } from "./backend/club-embeds.mjs";
+import { ligue1Embed } from "./backend/ligue1.mjs";
+test("Ligue 1 highlights require the reviewed fixture and yield to verified clips", () => {
+  const game = {
+    league: "Ligue 1", id: "2489561", date: "2026-11-28",
+    home: "Angers", away: "Lens",
+  };
+  assert.equal(ligue1Embed(game).embed, "https://ligue1.com/en/videos/l1_video_content_MH2640658");
+  for (const change of [{video: "verified"}, {id: "other"}, {date: "2025-11-28"},
+    {league: "Cup"}, {home: "Lens"}, {away: "Troyes"}]) {
+    assert.equal(ligue1Embed({...game, ...change}), null);
+  }
+});
+test("Forest player only covers the reviewed match until a verified clip exists", () => {
+  const game = {
+    id: "2494171",
+    date: "2026-12-30",
+    home: "Newcastle United",
+    away: "Nottingham Forest",
+  };
+  const url = new URL(clubEmbed(game).embed);
+  assert.equal(url.origin, "https://www.facebook.com");
+  assert.equal(
+    url.searchParams.get("href"),
+    "https://www.facebook.com/reel/1118807987837652/",
+  );
+  assert.equal(clubEmbed({ ...game, date: "2025-12-30" }), null);
+  assert.equal(clubEmbed({ ...game, video: "available" }), null);
+});
 test("local calendar crosses year", () =>
   assert.equal(day(1, new Date(2026, 0, 1)), "2025-12-31"));
 test("only YouTube IDs enter player", () => {
@@ -166,6 +195,36 @@ test("Reject replays, long recordings, live streams and unrelated clips", () => 
 });
 
 import { matchesFixture } from "./backend/team-names.mjs";
+test("Japanese short highlights match both clubs and exclude unrelated videos", () => {
+  for (const [fixture, teams] of [
+    ["Brighton and Hove Albion vs Everton", "ブライトン v エヴァートン"],
+    ["Everton vs Fulham", "エヴァートン v フラム"],
+    ["Coventry City vs Fulham", "コヴェントリー v フラム"],
+    ["Coventry City vs Newcastle United", "コヴェントリー v ニューカッスル"],
+    ["Coventry City vs Brighton and Hove Albion", "コヴェントリー v ブライトン"],
+    ["Brighton and Hove Albion vs Aston Villa", "ブライトン v アストン・ヴィラ"],
+  ]) {
+    const title = `【${teams}｜ショートハイライト】プレミアリーグ2026/27`;
+    assert(matchesFixture(fixture, title));
+    assert(isHighlight(title, 180));
+    assert(!isHighlight(teams, 180));
+    assert(!matchesFixture("Fulham vs Newcastle United", title));
+  }
+});
+test("Arabic recaps require the right teams and exclude replays and simulations", () => {
+  const title = "ملخص مباراة برايتون آند هوف ألبيون وإيفرتون | الدوري الإنجليزي الممتاز - الجولة 15";
+  assert(isHighlight(title, 180));
+  assert(matchesFixture("Brighton and Hove Albion vs Everton", title));
+  assert(!matchesFixture("Brighton and Hove Albion vs Aston Villa", title));
+  assert(matchesFixture("Coventry City vs Fulham", "ملخص المباراة كوفنتري - فولهام"));
+  assert(!isHighlight(title + " المباراة كاملة", 180));
+  assert(!isHighlight("محاكاة " + title, 180));
+});
+test("Thai highlights must identify both clubs", () => {
+  const title = "[Highlights] Premier League 2026/27 : น็อตติ้งแฮม ฟอเรสต์ vs โคเวนทรี ซิตี้ (19-09-69)";
+  assert.ok(matchesFixture("Nottingham Forest vs Coventry City", title));
+  assert.ok(!matchesFixture("Nottingham Forest vs Fulham", title));
+});
 test("Correct highlight title must identify both clubs", () => {
   assert(
     matchesFixture(

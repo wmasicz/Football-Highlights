@@ -1,5 +1,7 @@
 ﻿import { supplement } from "./uefa.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
+import { clubEmbed } from "./club-embeds.mjs";
+import { ligue1Embed } from "./ligue1.mjs";
 import { all, db, run } from "./store.mjs";
 import { catalogue, leagues } from "../src/leagues.js";
 export const read = (file) =>
@@ -8,9 +10,11 @@ db.exec(
   "CREATE TABLE IF NOT EXISTS manual(id TEXT PRIMARY KEY,league TEXT,title TEXT,date TEXT)",
 );
 export function seed() {
-  for (const { id, title, league, date } of read("src/catalogue.json")) {
+  for (const { id, title, league, date, embed } of read("src/catalogue.json")) {
     if (
       id &&
+      !embed &&
+      !id.startsWith("facebook-") &&
       !id.startsWith("vsports-") &&
       !all("SELECT id FROM clips WHERE id=?", id).length
     )
@@ -66,19 +70,20 @@ export function publish() {
     ),
   );
 
+  const fallback = (game) => ligue1Embed(game) ?? clubEmbed(game);
   const groups = {};
   for (const g of games) {
     const k = [g.league, g.season, g.round].join(" / ");
     const entry = (groups[k] ??= { played: 0, available: 0, missing: [] });
     entry.played++;
-    if (g.video) entry.available++;
+    if (g.video || fallback(g)) entry.available++;
     else entry.missing.push(g.home + " vs " + g.away);
   }
   writeFileSync(".local/coverage.json", JSON.stringify(groups, null, 2));
   const rows = catalogue([
     ...all("SELECT * FROM manual WHERE id NOT IN (SELECT id FROM clips)"),
     ...games
-      .filter((g) => g.video)
+      .filter((g) => g.video || fallback(g))
       .map((g) => {
         const alternatives = !g.video
           ? []
@@ -94,6 +99,7 @@ export function publish() {
           season: g.season,
           round: g.round,
           id: g.video,
+          ...fallback(g),
           date: g.date,
           ...(alternatives.length ? { alternatives } : {}),
         };

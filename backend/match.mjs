@@ -30,9 +30,15 @@ export function isHighlight(title, duration) {
   );
 }
 function isHighlightTitle(title) {
+  if (/المباراة كاملة|مباراة كاملة|للسيدات|ودية|محاكاة/.test(title)) return false;
   const text =
     " " +
-    normalize(title.replace(/најбољи моменти/gi, "najbolji momenti")) +
+    normalize(
+      title
+        .replace(/ショートハイライト/g, " Highlights ")
+        .replace(/ملخص (?:المباراة|مباراة)/g, " Highlights ")
+        .replace(/најбољи моменти/gi, "najbolji momenti"),
+    ) +
     " ";
   return (
     / (highlights?|hishlights|hl|skrot|resumo|resumen|resum|resume|laligahighlights|zusammenfassung|sintesi|melhores momentos|najwazniejsze momenty|najciekawsze momenty|sazetak|zostrih|sestrih|samenvatting|sammendrag|samandrag|ozet|rezumat|sammanfattning|hojdepunkter|hoogtepunten|osszefoglalo|najbolji momenti|mac ozeti) /.test(

@@ -151,7 +151,8 @@ function Player({ match, onClose }) {
         <iframe
           title={match.title}
           src={match.embed}
-          allow="fullscreen; picture-in-picture"
+          className={match.id.startsWith("ligue1-") ? "league-page" : undefined}
+          allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
         />
       ) : (
