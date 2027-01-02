@@ -2,7 +2,12 @@
   "https://api.github.com/repos/wmasicz/Football-Highlights/actions/workflows/highlights.yml";
 const site = "https://wmasicz.github.io/Football-Highlights/beta/";
 async function read(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+  const request = new URL(url);
+  request.searchParams.set("checked", String(Date.now()));
+  const response = await fetch(request, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(20000),
+  });
   if (!response.ok) throw Error(url + " returned HTTP " + response.status);
   return response;
 }
